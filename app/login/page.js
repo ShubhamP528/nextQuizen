@@ -9,12 +9,13 @@ const LoginPage = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
   const { login } = useContext(AuthContext);
   const router = useRouter();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-
+    setLoading(true);
     const res = await fetch("/api/auth/login", {
       method: "POST",
       headers: {
@@ -27,6 +28,7 @@ const LoginPage = () => {
       const data = await res.json();
       login(data.token);
     }
+    setLoading(false);
   };
 
   return (
@@ -114,8 +116,9 @@ const LoginPage = () => {
             <button
               className="bg-blue-500 cursor-pointer hover:bg-blue-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline"
               type="submit"
+              disabled={loading}
             >
-              Login
+              {loading ? "Logging in..." : "Login"}
             </button>
           </div>
         </form>

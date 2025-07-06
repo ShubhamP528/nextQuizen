@@ -15,6 +15,7 @@ const EditQuizPage = () => {
   const [description, setDescription] = useState("");
   const [questions, setQuestions] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     if (user === null) {
@@ -53,7 +54,7 @@ const EditQuizPage = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-
+    setSaving(true);
     for (const q of questions) {
       if (!q.options.includes(q.answer)) {
         alert(
@@ -75,6 +76,7 @@ const EditQuizPage = () => {
       }),
     });
     router.push("/profile");
+    setSaving(false);
   };
 
   if (loading) {
@@ -180,9 +182,10 @@ const EditQuizPage = () => {
             </button>
             <button
               type="submit"
-              className="bg-indigo-600  cursor-pointer hover:bg-indigo-700 text-white font-bold py-3 px-6 rounded-lg text-lg"
+              className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-6 rounded-lg text-lg"
+              disabled={saving}
             >
-              Save Changes
+              {saving ? "Saving..." : "Save Changes"}
             </button>
           </div>
         </form>

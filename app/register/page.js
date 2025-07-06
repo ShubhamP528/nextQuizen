@@ -8,11 +8,12 @@ const RegisterPage = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
   const router = useRouter();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-
+    setLoading(true);
     const res = await fetch("/api/auth/register", {
       method: "POST",
       headers: {
@@ -24,6 +25,7 @@ const RegisterPage = () => {
     if (res.ok) {
       router.push("/login");
     }
+    setLoading(false);
   };
 
   return (
@@ -121,8 +123,9 @@ const RegisterPage = () => {
             <button
               className="bg-blue-500 cursor-pointer hover:bg-blue-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline"
               type="submit"
+              disabled={loading}
             >
-              Register
+              {loading ? "Registering..." : "Register"}
             </button>
           </div>
         </form>

@@ -21,6 +21,7 @@ const CreateQuizPage = () => {
   ]);
   const [topic, setTopic] = useState("");
   const [generating, setGenerating] = useState(false);
+  const [creating, setCreating] = useState(false);
 
   const handleGenerateQuiz = async () => {
     if (!topic) {
@@ -66,7 +67,7 @@ const CreateQuizPage = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-
+    setCreating(true);
     for (const q of questions) {
       if (!q.options.includes(q.answer)) {
         alert(
@@ -93,6 +94,7 @@ const CreateQuizPage = () => {
       });
       router.push("/");
     }
+    setCreating(false);
   };
 
   return (
@@ -223,9 +225,10 @@ const CreateQuizPage = () => {
             </button>
             <button
               type="submit"
-              className="bg-indigo-600 cursor-pointer hover:bg-indigo-700 text-white font-bold py-3 px-6 rounded-lg text-lg"
+              className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-6 rounded-lg text-lg"
+              disabled={creating}
             >
-              Create Quiz
+              {creating ? "Creating..." : "Create Quiz"}
             </button>
           </div>
         </form>

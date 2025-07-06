@@ -10,6 +10,7 @@ const ProfilePage = () => {
   const { user } = useContext(AuthContext);
   const [quizzes, setQuizzes] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [deleting, setDeleting] = useState(null);
   const router = useRouter();
 
   useEffect(() => {
@@ -28,10 +29,12 @@ const ProfilePage = () => {
 
   const handleDelete = async (id) => {
     if (confirm("Are you sure you want to delete this quiz?")) {
+      setDeleting(id);
       await fetch(`/api/quiz/${id}`, {
         method: "DELETE",
       });
       setQuizzes(quizzes.filter((quiz) => quiz._id !== id));
+      setDeleting(null);
     }
   };
 
@@ -64,9 +67,10 @@ const ProfilePage = () => {
                 </Link>
                 <button
                   onClick={() => handleDelete(quiz._id)}
-                  className="inline-block cursor-pointer bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded-lg"
+                  className="inline-block bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded-lg"
+                  disabled={deleting === quiz._id}
                 >
-                  Delete
+                  {deleting === quiz._id ? "Deleting..." : "Delete"}
                 </button>
               </div>
             </div>
