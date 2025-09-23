@@ -31,7 +31,7 @@ const QuizPage = () => {
 
       fetchQuiz();
     }
-  }, [id]);
+  }, [id, user, router]);
 
   const handleAnswerChange = (option) => {
     setAnswers({
