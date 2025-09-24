@@ -7,14 +7,26 @@ const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
   const router = useRouter();
 
   useEffect(() => {
-    const token = localStorage.getItem("token");
-    if (token) {
-      const userData = JSON.parse(atob(token.split(".")[1]));
-      setUser({ id: userData.id });
-    }
+    const checkAuth = () => {
+      try {
+        const token = localStorage.getItem("token");
+        if (token) {
+          const userData = JSON.parse(atob(token.split(".")[1]));
+          setUser({ id: userData.id });
+        }
+      } catch (error) {
+        console.error("Error parsing token:", error);
+        localStorage.removeItem("token");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    checkAuth();
   }, []);
 
   const login = (token) => {
@@ -31,7 +43,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, login, logout }}>
+    <AuthContext.Provider value={{ user, login, logout, loading }}>
       {children}
     </AuthContext.Provider>
   );

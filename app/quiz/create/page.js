@@ -3,16 +3,17 @@
 import { useState, useContext, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import AuthContext from "@/context/AuthContext";
+import Loading from "@/components/Loading";
 
 const CreateQuizPage = () => {
-  const { user } = useContext(AuthContext);
+  const { user, loading: authLoading } = useContext(AuthContext);
   const router = useRouter();
 
   useEffect(() => {
-    if (user === null) {
+    if (!authLoading && user === null) {
       router.push("/login");
     }
-  }, [user, router]);
+  }, [user, authLoading, router]);
 
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -24,6 +25,10 @@ const CreateQuizPage = () => {
   const [difficulty, setDifficulty] = useState("medium");
   const [generating, setGenerating] = useState(false);
   const [creating, setCreating] = useState(false);
+
+  if (authLoading) {
+    return <Loading />;
+  }
 
   const handleGenerateQuiz = async () => {
     if (!topic) {
@@ -111,13 +116,13 @@ const CreateQuizPage = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-teal-50 to-cyan-50">
-      <div className="container mx-auto px-4 py-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
         {/* Header Section */}
-        <div className="text-center mb-12">
-          <h1 className="text-5xl font-extrabold text-gray-800 mb-4">
+        <div className="text-center mb-8 sm:mb-12">
+          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-gray-800 mb-4">
             Create a New Quiz
           </h1>
-          <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+          <p className="text-base sm:text-lg lg:text-xl text-gray-600 max-w-2xl mx-auto px-4">
             Build engaging quizzes manually or let our AI generate them for you.
             Share your knowledge with the world!
           </p>
@@ -125,11 +130,11 @@ const CreateQuizPage = () => {
 
         <div className="max-w-4xl mx-auto">
           {/* AI Generation Section */}
-          <div className="bg-white rounded-2xl shadow-xl p-8 mb-8 border border-gray-100">
-            <div className="flex items-center mb-6">
-              <div className="bg-gradient-to-r from-emerald-500 to-teal-500 rounded-full p-3 mr-4">
+          <div className="bg-white rounded-2xl shadow-xl p-6 sm:p-8 mb-6 sm:mb-8 border border-gray-100">
+            <div className="flex flex-col sm:flex-row sm:items-center mb-6">
+              <div className="bg-gradient-to-r from-emerald-500 to-teal-500 rounded-full p-3 mr-0 sm:mr-4 mb-4 sm:mb-0 self-center sm:self-auto">
                 <svg
-                  className="w-6 h-6 text-white"
+                  className="w-5 h-5 sm:w-6 sm:h-6 text-white"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -142,22 +147,22 @@ const CreateQuizPage = () => {
                   />
                 </svg>
               </div>
-              <div>
-                <h2 className="text-3xl font-bold text-gray-800">
+              <div className="text-center sm:text-left">
+                <h2 className="text-2xl sm:text-3xl font-bold text-gray-800">
                   AI Quiz Generator
                 </h2>
-                <p className="text-gray-600">
+                <p className="text-gray-600 text-sm sm:text-base">
                   Let AI create a quiz for you in seconds with customizable
                   difficulty and length
                 </p>
               </div>
             </div>
 
-            <div className="space-y-6">
+            <div className="space-y-5 sm:space-y-6">
               <div>
                 <label
                   htmlFor="topic"
-                  className="block text-lg font-semibold text-gray-700 mb-2"
+                  className="block text-base sm:text-lg font-semibold text-gray-700 mb-2"
                 >
                   Topic
                 </label>
@@ -166,17 +171,17 @@ const CreateQuizPage = () => {
                   id="topic"
                   value={topic}
                   onChange={(e) => setTopic(e.target.value)}
-                  className="block w-full px-4 py-4 rounded-xl border-2 border-gray-200 bg-gray-50 text-gray-800 placeholder-gray-500 shadow-sm focus:border-emerald-500 focus:ring-emerald-500 focus:bg-white transition-all duration-200 text-lg"
+                  className="block w-full px-4 py-3 sm:py-4 rounded-xl border-2 border-gray-200 bg-gray-50 text-gray-800 placeholder-gray-500 shadow-sm focus:border-emerald-500 focus:ring-emerald-500 focus:bg-white transition-all duration-200 text-base sm:text-lg"
                   placeholder="e.g., JavaScript, World History, Science..."
                 />
               </div>
 
               {/* Number of Questions and Difficulty in a grid */}
-              <div className="grid md:grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
                 <div>
                   <label
                     htmlFor="numQuestions"
-                    className="block text-lg font-semibold text-gray-700 mb-2"
+                    className="block text-base sm:text-lg font-semibold text-gray-700 mb-2"
                   >
                     Number of Questions
                   </label>
@@ -184,7 +189,7 @@ const CreateQuizPage = () => {
                     id="numQuestions"
                     value={numQuestions}
                     onChange={(e) => setNumQuestions(e.target.value)}
-                    className="block w-full px-4 py-4 rounded-xl border-2 border-gray-200 bg-gray-50 text-gray-800 shadow-sm focus:border-emerald-500 focus:ring-emerald-500 focus:bg-white transition-all duration-200 text-lg cursor-pointer"
+                    className="block w-full px-4 py-3 sm:py-4 rounded-xl border-2 border-gray-200 bg-gray-50 text-gray-800 shadow-sm focus:border-emerald-500 focus:ring-emerald-500 focus:bg-white transition-all duration-200 text-base sm:text-lg cursor-pointer"
                   >
                     <option value={3}>3 Questions</option>
                     <option value={5}>5 Questions</option>
@@ -197,7 +202,7 @@ const CreateQuizPage = () => {
                 <div>
                   <label
                     htmlFor="difficulty"
-                    className="block text-lg font-semibold text-gray-700 mb-2"
+                    className="block text-base sm:text-lg font-semibold text-gray-700 mb-2"
                   >
                     Difficulty Level
                   </label>
@@ -205,7 +210,7 @@ const CreateQuizPage = () => {
                     id="difficulty"
                     value={difficulty}
                     onChange={(e) => setDifficulty(e.target.value)}
-                    className="block w-full px-4 py-4 rounded-xl border-2 border-gray-200 bg-gray-50 text-gray-800 shadow-sm focus:border-emerald-500 focus:ring-emerald-500 focus:bg-white transition-all duration-200 text-lg cursor-pointer"
+                    className="block w-full px-4 py-3 sm:py-4 rounded-xl border-2 border-gray-200 bg-gray-50 text-gray-800 shadow-sm focus:border-emerald-500 focus:ring-emerald-500 focus:bg-white transition-all duration-200 text-base sm:text-lg cursor-pointer"
                   >
                     <option value="easy">🟢 Easy</option>
                     <option value="medium">🟡 Medium</option>
@@ -271,13 +276,13 @@ const CreateQuizPage = () => {
               <button
                 type="button"
                 onClick={handleGenerateQuiz}
-                className="w-full bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white font-bold py-4 px-8 rounded-xl text-lg transition-all duration-200 transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none cursor-pointer"
+                className="w-full bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white font-bold py-3 sm:py-4 px-6 sm:px-8 rounded-xl text-base sm:text-lg transition-all duration-200 transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none cursor-pointer"
                 disabled={generating}
               >
                 {generating ? (
                   <div className="flex items-center justify-center">
                     <svg
-                      className="animate-spin -ml-1 mr-3 h-5 w-5 text-white"
+                      className="animate-spin -ml-1 mr-3 h-4 w-4 sm:h-5 sm:w-5 text-white"
                       xmlns="http://www.w3.org/2000/svg"
                       fill="none"
                       viewBox="0 0 24 24"
@@ -296,12 +301,13 @@ const CreateQuizPage = () => {
                         d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
                       ></path>
                     </svg>
-                    Generating Quiz...
+                    <span className="hidden sm:inline">Generating Quiz...</span>
+                    <span className="sm:hidden">Generating...</span>
                   </div>
                 ) : (
                   <div className="flex items-center justify-center">
                     <svg
-                      className="w-5 h-5 mr-2"
+                      className="w-4 h-4 sm:w-5 sm:h-5 mr-2"
                       fill="none"
                       stroke="currentColor"
                       viewBox="0 0 24 24"
@@ -313,9 +319,14 @@ const CreateQuizPage = () => {
                         d="M13 10V3L4 14h7v7l9-11h-7z"
                       />
                     </svg>
-                    Generate {numQuestions}{" "}
-                    {difficulty.charAt(0).toUpperCase() + difficulty.slice(1)}{" "}
-                    Questions
+                    <span className="hidden sm:inline">
+                      Generate {numQuestions}{" "}
+                      {difficulty.charAt(0).toUpperCase() + difficulty.slice(1)}{" "}
+                      Questions
+                    </span>
+                    <span className="sm:hidden">
+                      Generate {numQuestions} Questions
+                    </span>
                   </div>
                 )}
               </button>
@@ -323,11 +334,11 @@ const CreateQuizPage = () => {
           </div>
 
           {/* Manual Creation Section */}
-          <div className="bg-white rounded-2xl shadow-xl p-8 border border-gray-100">
-            <div className="flex items-center mb-8">
-              <div className="bg-gradient-to-r from-indigo-500 to-purple-500 rounded-full p-3 mr-4">
+          <div className="bg-white rounded-2xl shadow-xl p-6 sm:p-8 border border-gray-100">
+            <div className="flex flex-col sm:flex-row sm:items-center mb-6 sm:mb-8">
+              <div className="bg-gradient-to-r from-indigo-500 to-purple-500 rounded-full p-3 mr-0 sm:mr-4 mb-4 sm:mb-0 self-center sm:self-auto">
                 <svg
-                  className="w-6 h-6 text-white"
+                  className="w-5 h-5 sm:w-6 sm:h-6 text-white"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -340,20 +351,22 @@ const CreateQuizPage = () => {
                   />
                 </svg>
               </div>
-              <div>
-                <h2 className="text-3xl font-bold text-gray-800">
+              <div className="text-center sm:text-left">
+                <h2 className="text-2xl sm:text-3xl font-bold text-gray-800">
                   Manual Creation
                 </h2>
-                <p className="text-gray-600">Create your quiz step by step</p>
+                <p className="text-gray-600 text-sm sm:text-base">
+                  Create your quiz step by step
+                </p>
               </div>
             </div>
-            <form onSubmit={handleSubmit} className="space-y-8">
+            <form onSubmit={handleSubmit} className="space-y-6 sm:space-y-8">
               {/* Basic Info */}
-              <div className="grid md:grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
                 <div>
                   <label
                     htmlFor="title"
-                    className="block text-lg font-semibold text-gray-700 mb-2"
+                    className="block text-base sm:text-lg font-semibold text-gray-700 mb-2"
                   >
                     Quiz Title
                   </label>
@@ -362,14 +375,14 @@ const CreateQuizPage = () => {
                     id="title"
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
-                    className="block w-full px-4 py-4 rounded-xl border-2 border-gray-200 bg-gray-50 text-gray-800 placeholder-gray-500 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 focus:bg-white transition-all duration-200 text-lg"
+                    className="block w-full px-4 py-3 sm:py-4 rounded-xl border-2 border-gray-200 bg-gray-50 text-gray-800 placeholder-gray-500 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 focus:bg-white transition-all duration-200 text-base sm:text-lg"
                     placeholder="Enter an engaging title"
                   />
                 </div>
                 <div>
                   <label
                     htmlFor="description"
-                    className="block text-lg font-semibold text-gray-700 mb-2"
+                    className="block text-base sm:text-lg font-semibold text-gray-700 mb-2"
                   >
                     Description
                   </label>
@@ -377,19 +390,19 @@ const CreateQuizPage = () => {
                     id="description"
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
-                    className="block w-full px-4 py-4 rounded-xl border-2 border-gray-200 bg-gray-50 text-gray-800 placeholder-gray-500 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 focus:bg-white transition-all duration-200 text-lg resize-none"
+                    className="block w-full px-4 py-3 sm:py-4 rounded-xl border-2 border-gray-200 bg-gray-50 text-gray-800 placeholder-gray-500 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 focus:bg-white transition-all duration-200 text-base sm:text-lg resize-none"
                     placeholder="Describe your quiz"
                     rows="4"
                   />
                 </div>
               </div>
               {/* Questions Section */}
-              <div className="space-y-6">
-                <div className="flex items-center justify-between">
-                  <h3 className="text-2xl font-bold text-gray-800">
+              <div className="space-y-4 sm:space-y-6">
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                  <h3 className="text-xl sm:text-2xl font-bold text-gray-800">
                     Questions
                   </h3>
-                  <span className="bg-indigo-100 text-indigo-800 px-3 py-1 rounded-full text-sm font-semibold">
+                  <span className="bg-indigo-100 text-indigo-800 px-3 py-1 rounded-full text-xs sm:text-sm font-semibold self-start sm:self-auto">
                     {questions.length} question
                     {questions.length !== 1 ? "s" : ""}
                   </span>
@@ -398,14 +411,17 @@ const CreateQuizPage = () => {
                 {questions.map((q, i) => (
                   <div
                     key={i}
-                    className="bg-gradient-to-r from-gray-50 to-gray-100 p-6 rounded-2xl border-2 border-gray-200 hover:border-indigo-300 transition-all duration-200"
+                    className="bg-gradient-to-r from-gray-50 to-gray-100 p-4 sm:p-6 rounded-2xl border-2 border-gray-200 hover:border-indigo-300 transition-all duration-200"
                   >
-                    <div className="flex items-center justify-between mb-6">
-                      <h4 className="text-xl font-bold text-gray-800 flex items-center">
-                        <span className="bg-indigo-500 text-white rounded-full w-8 h-8 flex items-center justify-center text-sm font-bold mr-3">
+                    <div className="flex items-center justify-between mb-4 sm:mb-6">
+                      <h4 className="text-lg sm:text-xl font-bold text-gray-800 flex items-center">
+                        <span className="bg-indigo-500 text-white rounded-full w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center text-xs sm:text-sm font-bold mr-2 sm:mr-3">
                           {i + 1}
                         </span>
-                        Question {i + 1}
+                        <span className="hidden sm:inline">
+                          Question {i + 1}
+                        </span>
+                        <span className="sm:hidden">Q{i + 1}</span>
                       </h4>
                       {questions.length > 1 && (
                         <button
@@ -418,7 +434,7 @@ const CreateQuizPage = () => {
                           className="text-red-500 hover:text-red-700 p-2 rounded-lg hover:bg-red-50 transition-colors cursor-pointer"
                         >
                           <svg
-                            className="w-5 h-5"
+                            className="w-4 h-4 sm:w-5 sm:h-5"
                             fill="none"
                             stroke="currentColor"
                             viewBox="0 0 24 24"
@@ -436,21 +452,21 @@ const CreateQuizPage = () => {
 
                     <div className="space-y-4">
                       <div>
-                        <label className="block text-lg font-semibold text-gray-700 mb-2">
+                        <label className="block text-base sm:text-lg font-semibold text-gray-700 mb-2">
                           Question Text
                         </label>
-                        <input
-                          type="text"
+                        <textarea
                           value={q.question}
                           onChange={(e) =>
                             handleQuestionChange(i, "question", e.target.value)
                           }
-                          className="block w-full px-4 py-3 rounded-xl border-2 border-gray-200 bg-white text-gray-800 placeholder-gray-500 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 transition-all duration-200 text-lg"
+                          rows="3"
+                          className="block w-full px-4 py-3 rounded-xl border-2 border-gray-200 bg-white text-gray-800 placeholder-gray-500 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 transition-all duration-200 text-base sm:text-lg resize-none"
                           placeholder={`What would you like to ask?`}
                         />
                       </div>
 
-                      <div className="grid md:grid-cols-2 gap-4">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                         {q.options.map((option, j) => (
                           <div key={j}>
                             <label className="block text-sm font-semibold text-gray-700 mb-2">
@@ -462,7 +478,7 @@ const CreateQuizPage = () => {
                               onChange={(e) =>
                                 handleOptionChange(i, j, e.target.value)
                               }
-                              className="block w-full px-4 py-3 rounded-xl border-2 border-gray-200 bg-white text-gray-800 placeholder-gray-500 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 transition-all duration-200"
+                              className="block w-full px-4 py-3 rounded-xl border-2 border-gray-200 bg-white text-gray-800 placeholder-gray-500 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 transition-all duration-200 text-base"
                               placeholder={`Option ${String.fromCharCode(
                                 65 + j
                               )}`}
@@ -472,7 +488,7 @@ const CreateQuizPage = () => {
                       </div>
 
                       <div>
-                        <label className="block text-lg font-semibold text-gray-700 mb-2">
+                        <label className="block text-base sm:text-lg font-semibold text-gray-700 mb-2">
                           Correct Answer
                         </label>
                         <select
@@ -480,7 +496,7 @@ const CreateQuizPage = () => {
                           onChange={(e) =>
                             handleQuestionChange(i, "answer", e.target.value)
                           }
-                          className="block w-full px-4 py-3 rounded-xl border-2 border-gray-200 bg-white text-gray-800 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 transition-all duration-200 text-lg"
+                          className="block w-full px-4 py-3 rounded-xl border-2 border-gray-200 bg-white text-gray-800 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 transition-all duration-200 text-base sm:text-lg"
                         >
                           <option value="">Select the correct answer</option>
                           {q.options.map((option, j) => (
@@ -497,14 +513,14 @@ const CreateQuizPage = () => {
               </div>
 
               {/* Action Buttons */}
-              <div className="flex flex-col sm:flex-row gap-4 pt-6 border-t border-gray-200">
+              <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 pt-4 sm:pt-6 border-t border-gray-200">
                 <button
                   type="button"
                   onClick={addQuestion}
-                  className="flex items-center justify-center bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold py-4 px-6 rounded-xl text-lg transition-all duration-200 transform hover:scale-105 cursor-pointer"
+                  className="flex items-center justify-center bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold py-3 sm:py-4 px-4 sm:px-6 rounded-xl text-base sm:text-lg transition-all duration-200 transform hover:scale-105 cursor-pointer w-full sm:w-auto"
                 >
                   <svg
-                    className="w-5 h-5 mr-2"
+                    className="w-4 h-4 sm:w-5 sm:h-5 mr-2"
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
@@ -516,18 +532,19 @@ const CreateQuizPage = () => {
                       d="M12 6v6m0 0v6m0-6h6m-6 0H6"
                     />
                   </svg>
-                  Add Another Question
+                  <span className="hidden sm:inline">Add Another Question</span>
+                  <span className="sm:hidden">Add Question</span>
                 </button>
 
                 <button
                   type="submit"
-                  className="flex-1 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-bold py-4 px-8 rounded-xl text-lg transition-all duration-200 transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none cursor-pointer"
+                  className="flex-1 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-bold py-3 sm:py-4 px-6 sm:px-8 rounded-xl text-base sm:text-lg transition-all duration-200 transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none cursor-pointer"
                   disabled={creating}
                 >
                   {creating ? (
                     <div className="flex items-center justify-center">
                       <svg
-                        className="animate-spin -ml-1 mr-3 h-5 w-5 text-white"
+                        className="animate-spin -ml-1 mr-3 h-4 w-4 sm:h-5 sm:w-5 text-white"
                         xmlns="http://www.w3.org/2000/svg"
                         fill="none"
                         viewBox="0 0 24 24"
@@ -546,12 +563,13 @@ const CreateQuizPage = () => {
                           d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
                         ></path>
                       </svg>
-                      Creating Quiz...
+                      <span className="hidden sm:inline">Creating Quiz...</span>
+                      <span className="sm:hidden">Creating...</span>
                     </div>
                   ) : (
                     <div className="flex items-center justify-center">
                       <svg
-                        className="w-5 h-5 mr-2"
+                        className="w-4 h-4 sm:w-5 sm:h-5 mr-2"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"

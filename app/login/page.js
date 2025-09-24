@@ -1,17 +1,28 @@
 "use client";
 
-import { useState, useContext } from "react";
+import { useState, useContext, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import AuthContext from "@/context/AuthContext";
 import { FiEye, FiEyeOff } from "react-icons/fi";
+import Loading from "@/components/Loading";
 
 const LoginPage = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-  const { login } = useContext(AuthContext);
+  const { login, user, loading: authLoading } = useContext(AuthContext);
   const router = useRouter();
+
+  useEffect(() => {
+    if (!authLoading && user) {
+      router.push("/");
+    }
+  }, [user, authLoading, router]);
+
+  if (authLoading) {
+    return <Loading />;
+  }
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -32,13 +43,13 @@ const LoginPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 flex items-center justify-center py-12 px-4 transition-colors duration-300">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 flex items-center justify-center py-8 sm:py-12 px-4 transition-colors duration-300">
       <div className="w-full max-w-md">
         {/* Logo/Brand Section */}
-        <div className="text-center mb-8">
-          <div className="bg-gradient-to-r from-indigo-500 to-purple-600 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
+        <div className="text-center mb-6 sm:mb-8">
+          <div className="bg-gradient-to-r from-indigo-500 to-purple-600 rounded-full w-14 h-14 sm:w-16 sm:h-16 flex items-center justify-center mx-auto mb-3 sm:mb-4">
             <svg
-              className="w-8 h-8 text-white"
+              className="w-7 h-7 sm:w-8 sm:h-8 text-white"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -51,19 +62,21 @@ const LoginPage = () => {
               />
             </svg>
           </div>
-          <h1 className="text-3xl font-extrabold text-gray-800 mb-2">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-800 mb-2">
             Welcome Back!
           </h1>
-          <p className="text-gray-600">Sign in to your QuizApp account</p>
+          <p className="text-gray-600 text-sm sm:text-base">
+            Sign in to your QuizApp account
+          </p>
         </div>
 
         {/* Login Form */}
-        <div className="bg-white rounded-2xl shadow-xl p-8 border border-gray-100 transition-colors duration-300">
-          <form onSubmit={handleSubmit} className="space-y-6">
+        <div className="bg-white rounded-2xl shadow-xl p-6 sm:p-8 border border-gray-100 transition-colors duration-300">
+          <form onSubmit={handleSubmit} className="space-y-5 sm:space-y-6">
             {/* Email Field */}
             <div>
               <label
-                className="block text-lg font-semibold text-gray-700 mb-2"
+                className="block text-base sm:text-lg font-semibold text-gray-700 mb-2"
                 htmlFor="email"
               >
                 Email Address
@@ -71,7 +84,7 @@ const LoginPage = () => {
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                   <svg
-                    className="h-5 w-5 text-gray-400"
+                    className="h-4 w-4 sm:h-5 sm:w-5 text-gray-400"
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
@@ -85,7 +98,7 @@ const LoginPage = () => {
                   </svg>
                 </div>
                 <input
-                  className="block w-full pl-10 pr-4 py-4 rounded-xl border-2 border-gray-200 bg-gray-50 text-gray-800 placeholder-gray-500 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 focus:bg-white transition-all duration-200 text-lg"
+                  className="block w-full pl-9 sm:pl-10 pr-4 py-3 sm:py-4 rounded-xl border-2 border-gray-200 bg-gray-50 text-gray-800 placeholder-gray-500 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 focus:bg-white transition-all duration-200 text-base sm:text-lg"
                   id="email"
                   type="email"
                   placeholder="Enter your email"

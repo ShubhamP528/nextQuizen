@@ -29,12 +29,12 @@ const LeaderboardPage = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-amber-50 via-orange-50 to-red-50">
-      <div className="container mx-auto px-4 py-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
         {/* Header Section */}
-        <div className="text-center mb-12">
-          <div className="inline-flex items-center bg-gradient-to-r from-amber-500 to-orange-500 rounded-full px-6 py-2 mb-6">
+        <div className="text-center mb-8 sm:mb-12">
+          <div className="inline-flex items-center bg-gradient-to-r from-amber-500 to-orange-500 rounded-full px-4 sm:px-6 py-2 mb-4 sm:mb-6">
             <svg
-              className="w-6 h-6 text-white mr-2"
+              className="w-5 h-5 sm:w-6 sm:h-6 text-white mr-2"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -46,13 +46,15 @@ const LeaderboardPage = () => {
                 d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"
               />
             </svg>
-            <span className="text-white font-semibold">Quiz Leaderboard</span>
+            <span className="text-white font-semibold text-sm sm:text-base">
+              Quiz Leaderboard
+            </span>
           </div>
 
-          <h1 className="text-5xl font-extrabold text-gray-800 mb-4">
+          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-gray-800 mb-4">
             🏆 Top Performers
           </h1>
-          <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+          <p className="text-base sm:text-lg lg:text-xl text-gray-600 max-w-2xl mx-auto px-4">
             See how you stack up against other quiz takers. Compete for the top
             spot!
           </p>
@@ -62,75 +64,143 @@ const LeaderboardPage = () => {
           <>
             {/* Top 3 Podium */}
             {results.length >= 3 && (
-              <div className="flex justify-center items-end mb-12 space-x-4">
-                {/* 2nd Place */}
-                <div className="text-center">
-                  <div className="bg-gradient-to-br from-gray-300 to-gray-400 rounded-2xl p-6 mb-4 transform hover:scale-105 transition-all duration-300 shadow-lg">
-                    <div className="bg-white rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
-                      <span className="text-2xl font-bold text-gray-600">
-                        2
-                      </span>
+              <div className="flex flex-col sm:flex-row justify-center items-end mb-8 sm:mb-12 space-y-4 sm:space-y-0 sm:space-x-4">
+                {/* Mobile: Show 1st place first, then 2nd and 3rd */}
+                <div className="sm:hidden flex flex-col space-y-4">
+                  {/* 1st Place - Mobile */}
+                  <div className="text-center">
+                    <div className="bg-gradient-to-br from-yellow-400 to-orange-500 rounded-2xl p-6 sm:p-8 mb-4 transform hover:scale-105 transition-all duration-300 shadow-xl">
+                      <div className="bg-white rounded-full w-16 h-16 sm:w-20 sm:h-20 flex items-center justify-center mx-auto mb-4">
+                        <span className="text-2xl sm:text-3xl font-bold text-yellow-600">
+                          1
+                        </span>
+                      </div>
+                      <h3 className="text-lg sm:text-xl font-bold text-white mb-2">
+                        {results[0]?.user?.name}
+                      </h3>
+                      <div className="bg-white/20 rounded-lg px-3 sm:px-4 py-1 sm:py-2">
+                        <span className="text-white font-bold text-base sm:text-lg">
+                          {results[0]?.score?.toFixed(1)}%
+                        </span>
+                      </div>
                     </div>
-                    <h3 className="text-lg font-bold text-white mb-2">
-                      {results[1]?.user?.name}
-                    </h3>
-                    <div className="bg-white/20 rounded-lg px-3 py-1">
-                      <span className="text-white font-semibold">
-                        {results[1]?.score?.toFixed(1)}%
-                      </span>
+                    <div className="text-4xl sm:text-5xl">🥇</div>
+                  </div>
+
+                  <div className="flex justify-center space-x-4">
+                    {/* 2nd Place - Mobile */}
+                    <div className="text-center">
+                      <div className="bg-gradient-to-br from-gray-300 to-gray-400 rounded-2xl p-4 mb-4 transform hover:scale-105 transition-all duration-300 shadow-lg">
+                        <div className="bg-white rounded-full w-12 h-12 flex items-center justify-center mx-auto mb-2">
+                          <span className="text-lg font-bold text-gray-600">
+                            2
+                          </span>
+                        </div>
+                        <h3 className="text-sm font-bold text-white mb-2">
+                          {results[1]?.user?.name}
+                        </h3>
+                        <div className="bg-white/20 rounded-lg px-2 py-1">
+                          <span className="text-white font-semibold text-xs">
+                            {results[1]?.score?.toFixed(1)}%
+                          </span>
+                        </div>
+                      </div>
+                      <div className="text-2xl">🥈</div>
+                    </div>
+
+                    {/* 3rd Place - Mobile */}
+                    <div className="text-center">
+                      <div className="bg-gradient-to-br from-amber-600 to-orange-700 rounded-2xl p-4 mb-4 transform hover:scale-105 transition-all duration-300 shadow-lg">
+                        <div className="bg-white rounded-full w-12 h-12 flex items-center justify-center mx-auto mb-2">
+                          <span className="text-lg font-bold text-amber-600">
+                            3
+                          </span>
+                        </div>
+                        <h3 className="text-sm font-bold text-white mb-2">
+                          {results[2]?.user?.name}
+                        </h3>
+                        <div className="bg-white/20 rounded-lg px-2 py-1">
+                          <span className="text-white font-semibold text-xs">
+                            {results[2]?.score?.toFixed(1)}%
+                          </span>
+                        </div>
+                      </div>
+                      <div className="text-2xl">🥉</div>
                     </div>
                   </div>
-                  <div className="text-4xl">🥈</div>
                 </div>
 
-                {/* 1st Place */}
-                <div className="text-center">
-                  <div className="bg-gradient-to-br from-yellow-400 to-orange-500 rounded-2xl p-8 mb-4 transform hover:scale-105 transition-all duration-300 shadow-xl">
-                    <div className="bg-white rounded-full w-20 h-20 flex items-center justify-center mx-auto mb-4">
-                      <span className="text-3xl font-bold text-yellow-600">
-                        1
-                      </span>
+                {/* Desktop: Traditional podium layout */}
+                <div className="hidden sm:flex justify-center items-end space-x-4">
+                  {/* 2nd Place */}
+                  <div className="text-center">
+                    <div className="bg-gradient-to-br from-gray-300 to-gray-400 rounded-2xl p-6 mb-4 transform hover:scale-105 transition-all duration-300 shadow-lg">
+                      <div className="bg-white rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
+                        <span className="text-2xl font-bold text-gray-600">
+                          2
+                        </span>
+                      </div>
+                      <h3 className="text-lg font-bold text-white mb-2">
+                        {results[1]?.user?.name}
+                      </h3>
+                      <div className="bg-white/20 rounded-lg px-3 py-1">
+                        <span className="text-white font-semibold">
+                          {results[1]?.score?.toFixed(1)}%
+                        </span>
+                      </div>
                     </div>
-                    <h3 className="text-xl font-bold text-white mb-2">
-                      {results[0]?.user?.name}
-                    </h3>
-                    <div className="bg-white/20 rounded-lg px-4 py-2">
-                      <span className="text-white font-bold text-lg">
-                        {results[0]?.score?.toFixed(1)}%
-                      </span>
-                    </div>
+                    <div className="text-4xl">🥈</div>
                   </div>
-                  <div className="text-5xl">🥇</div>
-                </div>
 
-                {/* 3rd Place */}
-                <div className="text-center">
-                  <div className="bg-gradient-to-br from-amber-600 to-orange-700 rounded-2xl p-6 mb-4 transform hover:scale-105 transition-all duration-300 shadow-lg">
-                    <div className="bg-white rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
-                      <span className="text-2xl font-bold text-amber-600">
-                        3
-                      </span>
+                  {/* 1st Place */}
+                  <div className="text-center">
+                    <div className="bg-gradient-to-br from-yellow-400 to-orange-500 rounded-2xl p-8 mb-4 transform hover:scale-105 transition-all duration-300 shadow-xl">
+                      <div className="bg-white rounded-full w-20 h-20 flex items-center justify-center mx-auto mb-4">
+                        <span className="text-3xl font-bold text-yellow-600">
+                          1
+                        </span>
+                      </div>
+                      <h3 className="text-xl font-bold text-white mb-2">
+                        {results[0]?.user?.name}
+                      </h3>
+                      <div className="bg-white/20 rounded-lg px-4 py-2">
+                        <span className="text-white font-bold text-lg">
+                          {results[0]?.score?.toFixed(1)}%
+                        </span>
+                      </div>
                     </div>
-                    <h3 className="text-lg font-bold text-white mb-2">
-                      {results[2]?.user?.name}
-                    </h3>
-                    <div className="bg-white/20 rounded-lg px-3 py-1">
-                      <span className="text-white font-semibold">
-                        {results[2]?.score?.toFixed(1)}%
-                      </span>
-                    </div>
+                    <div className="text-5xl">🥇</div>
                   </div>
-                  <div className="text-4xl">🥉</div>
+
+                  {/* 3rd Place */}
+                  <div className="text-center">
+                    <div className="bg-gradient-to-br from-amber-600 to-orange-700 rounded-2xl p-6 mb-4 transform hover:scale-105 transition-all duration-300 shadow-lg">
+                      <div className="bg-white rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
+                        <span className="text-2xl font-bold text-amber-600">
+                          3
+                        </span>
+                      </div>
+                      <h3 className="text-lg font-bold text-white mb-2">
+                        {results[2]?.user?.name}
+                      </h3>
+                      <div className="bg-white/20 rounded-lg px-3 py-1">
+                        <span className="text-white font-semibold">
+                          {results[2]?.score?.toFixed(1)}%
+                        </span>
+                      </div>
+                    </div>
+                    <div className="text-4xl">🥉</div>
+                  </div>
                 </div>
               </div>
             )}
 
             {/* Full Leaderboard */}
             <div className="bg-white rounded-2xl shadow-xl overflow-hidden border border-gray-100">
-              <div className="bg-gradient-to-r from-amber-500 to-orange-500 px-6 py-4">
-                <h2 className="text-2xl font-bold text-white flex items-center">
+              <div className="bg-gradient-to-r from-amber-500 to-orange-500 px-4 sm:px-6 py-4">
+                <h2 className="text-lg sm:text-xl lg:text-2xl font-bold text-white flex items-center">
                   <svg
-                    className="w-6 h-6 mr-2"
+                    className="w-5 h-5 sm:w-6 sm:h-6 mr-2"
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
@@ -150,16 +220,16 @@ const LeaderboardPage = () => {
                 {results.map((result, index) => (
                   <div
                     key={result._id}
-                    className={`flex items-center justify-between p-6 hover:bg-gray-50 transition-colors ${
+                    className={`flex items-center justify-between p-4 sm:p-6 hover:bg-gray-50 transition-colors ${
                       index < 3
                         ? "bg-gradient-to-r from-yellow-50 to-orange-50"
                         : ""
                     }`}
                   >
-                    <div className="flex items-center space-x-4">
+                    <div className="flex items-center space-x-3 sm:space-x-4">
                       {/* Rank Badge */}
                       <div
-                        className={`flex items-center justify-center w-12 h-12 rounded-full font-bold text-lg ${
+                        className={`flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-full font-bold text-base sm:text-lg ${
                           index === 0
                             ? "bg-gradient-to-r from-yellow-400 to-orange-500 text-white"
                             : index === 1
@@ -173,24 +243,24 @@ const LeaderboardPage = () => {
                       </div>
 
                       {/* User Info */}
-                      <div>
-                        <h3 className="text-lg font-semibold text-gray-800">
+                      <div className="min-w-0 flex-1">
+                        <h3 className="text-base sm:text-lg font-semibold text-gray-800 truncate">
                           {result.user.name}
                         </h3>
-                        <p className="text-sm text-gray-500">
+                        <p className="text-xs sm:text-sm text-gray-500">
                           {index < 3 ? "Top Performer" : "Participant"}
                         </p>
                       </div>
                     </div>
 
                     {/* Score and Badge */}
-                    <div className="flex items-center space-x-4">
+                    <div className="flex items-center space-x-2 sm:space-x-4">
                       <div className="text-right">
-                        <div className="text-2xl font-bold text-gray-800">
+                        <div className="text-lg sm:text-xl lg:text-2xl font-bold text-gray-800">
                           {result.score.toFixed(1)}%
                         </div>
                         <div
-                          className={`text-sm font-medium ${
+                          className={`text-xs sm:text-sm font-medium ${
                             result.score >= 90
                               ? "text-green-600"
                               : result.score >= 80
@@ -216,7 +286,7 @@ const LeaderboardPage = () => {
 
                       {/* Trophy Icons */}
                       {index < 3 && (
-                        <div className="text-2xl">
+                        <div className="text-xl sm:text-2xl">
                           {index === 0 ? "🏆" : index === 1 ? "🥈" : "🥉"}
                         </div>
                       )}
@@ -227,20 +297,20 @@ const LeaderboardPage = () => {
             </div>
 
             {/* Stats Section */}
-            <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div className="bg-white rounded-2xl p-6 shadow-lg border border-gray-100">
+            <div className="mt-8 sm:mt-12 grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
+              <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-lg border border-gray-100">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm font-medium text-gray-600">
+                    <p className="text-xs sm:text-sm font-medium text-gray-600">
                       Total Participants
                     </p>
-                    <p className="text-3xl font-bold text-gray-800">
+                    <p className="text-2xl sm:text-3xl font-bold text-gray-800">
                       {results.length}
                     </p>
                   </div>
-                  <div className="bg-blue-100 rounded-full p-3">
+                  <div className="bg-blue-100 rounded-full p-2 sm:p-3">
                     <svg
-                      className="w-6 h-6 text-blue-600"
+                      className="w-5 h-5 sm:w-6 sm:h-6 text-blue-600"
                       fill="none"
                       stroke="currentColor"
                       viewBox="0 0 24 24"

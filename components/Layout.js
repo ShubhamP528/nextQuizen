@@ -12,14 +12,12 @@ const Layout = ({ children }) => {
     pathname === "/profile" ||
     pathname === "/login" ||
     pathname === "/register" ||
-    (pathname.startsWith("/quiz/") && !pathname.includes("/edit"));
+    (pathname.startsWith("/quiz/") && !pathname.includes("/edit/"));
 
   return (
     <>
       <Navbar />
-      <main className={isFullWidthPage ? "" : "container mx-auto p-4"}>
-        {children}
-      </main>
+      <main>{children}</main>
     </>
   );
 };

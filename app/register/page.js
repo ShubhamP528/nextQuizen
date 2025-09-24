@@ -1,8 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useContext, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { FiEye, FiEyeOff } from "react-icons/fi";
+import AuthContext from "@/context/AuthContext";
+import Loading from "@/components/Loading";
 
 const RegisterPage = () => {
   const [name, setName] = useState("");
@@ -11,6 +13,17 @@ const RegisterPage = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const router = useRouter();
+  const { user, loading: authLoading } = useContext(AuthContext);
+
+  useEffect(() => {
+    if (!authLoading && user) {
+      router.push("/");
+    }
+  }, [user, authLoading, router]);
+
+  if (authLoading) {
+    return <Loading />;
+  }
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -30,13 +43,13 @@ const RegisterPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-teal-50 to-cyan-50 flex items-center justify-center py-12 px-4 transition-colors duration-300">
+    <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-teal-50 to-cyan-50 flex items-center justify-center py-8 sm:py-12 px-4 transition-colors duration-300">
       <div className="w-full max-w-md">
         {/* Logo/Brand Section */}
-        <div className="text-center mb-8">
-          <div className="bg-gradient-to-r from-emerald-500 to-teal-500 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
+        <div className="text-center mb-6 sm:mb-8">
+          <div className="bg-gradient-to-r from-emerald-500 to-teal-500 rounded-full w-14 h-14 sm:w-16 sm:h-16 flex items-center justify-center mx-auto mb-3 sm:mb-4">
             <svg
-              className="w-8 h-8 text-white"
+              className="w-7 h-7 sm:w-8 sm:h-8 text-white"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -49,16 +62,16 @@ const RegisterPage = () => {
               />
             </svg>
           </div>
-          <h1 className="text-3xl font-extrabold text-gray-800 mb-2">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-800 mb-2">
             Join QuizApp!
           </h1>
-          <p className="text-gray-600">
+          <p className="text-gray-600 text-sm sm:text-base">
             Create your account and start building amazing quizzes
           </p>
         </div>
 
         {/* Registration Form */}
-        <div className="bg-white rounded-2xl shadow-xl p-8 border border-gray-100 transition-colors duration-300">
+        <div className="bg-white rounded-2xl shadow-xl p-6 sm:p-8 border border-gray-100 transition-colors duration-300">
           <form onSubmit={handleSubmit} className="space-y-6">
             {/* Name Field */}
             <div>

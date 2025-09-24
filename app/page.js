@@ -6,7 +6,19 @@ import { useContext } from "react";
 import AuthContext from "@/context/AuthContext";
 
 const HomePage = () => {
-  const { user } = useContext(AuthContext);
+  const { user, loading } = useContext(AuthContext);
+
+  // Show loading while checking authentication
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600 mx-auto mb-4"></div>
+          <p className="text-gray-600">Loading...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 transition-colors duration-300">
@@ -24,18 +36,18 @@ const HomePage = () => {
           ></div>
         </div>
 
-        <div className="relative container mx-auto px-4 py-24 lg:py-32">
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 lg:py-32">
           <div className="text-center text-white">
             {/* Animated Badge */}
-            <div className="inline-flex items-center bg-white/20 backdrop-blur-sm rounded-full px-6 py-2 mb-8 border border-white/30">
-              <span className="w-2 h-2 bg-green-400 rounded-full mr-3 animate-pulse"></span>
-              <span className="text-sm font-semibold">
+            <div className="inline-flex items-center bg-white/20 backdrop-blur-sm rounded-full px-4 sm:px-6 py-2 mb-6 sm:mb-8 border border-white/30">
+              <span className="w-2 h-2 bg-green-400 rounded-full mr-2 sm:mr-3 animate-pulse"></span>
+              <span className="text-xs sm:text-sm font-semibold">
                 🚀 AI-Powered Quiz Generation
               </span>
             </div>
 
             {/* Main Heading */}
-            <h1 className="text-5xl lg:text-7xl font-extrabold mb-6 leading-tight">
+            <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-7xl font-extrabold mb-4 sm:mb-6 leading-tight px-2">
               {user ? (
                 <>
                   Welcome back to{" "}
@@ -53,7 +65,7 @@ const HomePage = () => {
               )}
             </h1>
 
-            <p className="text-xl lg:text-2xl mb-12 max-w-3xl mx-auto leading-relaxed text-blue-100">
+            <p className="text-base sm:text-lg md:text-xl lg:text-2xl mb-8 sm:mb-12 max-w-3xl mx-auto leading-relaxed text-blue-100 px-4">
               {user ? (
                 <>
                   Ready to continue your learning journey? Create new quizzes,
@@ -69,18 +81,18 @@ const HomePage = () => {
             </p>
 
             {/* CTA Buttons */}
-            <div className="flex flex-col sm:flex-row gap-4 justify-center items-center mb-16">
+            <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center items-center mb-12 sm:mb-16 px-4">
               {user ? (
                 // Logged in user buttons
                 <>
                   <Link
                     href="/quizzes"
-                    className="group bg-white text-indigo-600 font-bold py-4 px-8 rounded-2xl text-lg hover:bg-gray-100 transition-all duration-300 transform hover:scale-105 shadow-xl hover:shadow-2xl cursor-pointer"
+                    className="group bg-white text-indigo-600 font-bold py-3 sm:py-4 px-6 sm:px-8 rounded-2xl text-base sm:text-lg hover:bg-gray-100 transition-all duration-300 transform hover:scale-105 shadow-xl hover:shadow-2xl cursor-pointer w-full sm:w-auto"
                   >
-                    <span className="flex items-center">
+                    <span className="flex items-center justify-center">
                       🎯 Browse Quizzes
                       <svg
-                        className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform"
+                        className="w-4 h-4 sm:w-5 sm:h-5 ml-2 group-hover:translate-x-1 transition-transform"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -97,12 +109,12 @@ const HomePage = () => {
 
                   <Link
                     href="/quiz/create"
-                    className="group bg-transparent border-2 border-white text-white font-bold py-4 px-8 rounded-2xl text-lg hover:bg-white hover:text-indigo-600 transition-all duration-300 transform hover:scale-105 cursor-pointer"
+                    className="group bg-transparent border-2 border-white text-white font-bold py-3 sm:py-4 px-6 sm:px-8 rounded-2xl text-base sm:text-lg hover:bg-white hover:text-indigo-600 transition-all duration-300 transform hover:scale-105 cursor-pointer w-full sm:w-auto"
                   >
-                    <span className="flex items-center">
+                    <span className="flex items-center justify-center">
                       ✨ Create Quiz
                       <svg
-                        className="w-5 h-5 ml-2 group-hover:rotate-12 transition-transform"
+                        className="w-4 h-4 sm:w-5 sm:h-5 ml-2 group-hover:rotate-12 transition-transform"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -168,18 +180,30 @@ const HomePage = () => {
             </div>
 
             {/* Stats */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-4xl mx-auto">
-              <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-6 border border-white/20">
-                <div className="text-3xl font-bold mb-2">10K+</div>
-                <div className="text-blue-200">Quizzes Created</div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 lg:gap-8 max-w-4xl mx-auto px-4">
+              <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-4 sm:p-6 border border-white/20">
+                <div className="text-2xl sm:text-3xl font-bold mb-1 sm:mb-2">
+                  10K+
+                </div>
+                <div className="text-blue-200 text-sm sm:text-base">
+                  Quizzes Created
+                </div>
               </div>
-              <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-6 border border-white/20">
-                <div className="text-3xl font-bold mb-2">50K+</div>
-                <div className="text-blue-200">Questions Answered</div>
+              <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-4 sm:p-6 border border-white/20">
+                <div className="text-2xl sm:text-3xl font-bold mb-1 sm:mb-2">
+                  50K+
+                </div>
+                <div className="text-blue-200 text-sm sm:text-base">
+                  Questions Answered
+                </div>
               </div>
-              <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-6 border border-white/20">
-                <div className="text-3xl font-bold mb-2">5K+</div>
-                <div className="text-blue-200">Active Users</div>
+              <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-4 sm:p-6 border border-white/20">
+                <div className="text-2xl sm:text-3xl font-bold mb-1 sm:mb-2">
+                  5K+
+                </div>
+                <div className="text-blue-200 text-sm sm:text-base">
+                  Active Users
+                </div>
               </div>
             </div>
           </div>
@@ -195,19 +219,19 @@ const HomePage = () => {
       </section>
 
       {/* Features Section */}
-      <section className="py-24 bg-white">
-        <div className="container mx-auto px-4">
-          <div className="text-center mb-16">
-            <h2 className="text-4xl lg:text-5xl font-extrabold text-gray-800 mb-6">
+      <section className="py-16 sm:py-20 lg:py-24 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-12 sm:mb-16">
+            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-gray-800 mb-4 sm:mb-6">
               Powerful Features
             </h2>
-            <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+            <p className="text-lg sm:text-xl text-gray-600 max-w-3xl mx-auto">
               Everything you need to create, share, and enjoy interactive
               quizzes
             </p>
           </div>
 
-          <div className="grid lg:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
             {/* Feature 1 */}
             <div className="group bg-gradient-to-br from-blue-50 to-indigo-100 rounded-3xl p-8 hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2 border border-blue-200">
               <div className="bg-gradient-to-r from-blue-500 to-indigo-600 rounded-2xl w-16 h-16 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">

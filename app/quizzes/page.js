@@ -7,63 +7,65 @@ import AuthContext from "@/context/AuthContext";
 import { useRouter } from "next/navigation";
 
 const QuizzesPage = () => {
-  const { user } = useContext(AuthContext);
+  const { user, loading: authLoading } = useContext(AuthContext);
   const router = useRouter();
   const [quizzes, setQuizzes] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (user === null) {
-      router.push("/login");
-    } else {
-      const fetchQuizzes = async () => {
-        const res = await fetch("/api/quiz");
-        const data = await res.json();
-        setQuizzes(data.quizzes);
-        setLoading(false);
-      };
+    if (!authLoading) {
+      if (user === null) {
+        router.push("/login");
+      } else {
+        const fetchQuizzes = async () => {
+          const res = await fetch("/api/quiz");
+          const data = await res.json();
+          setQuizzes(data.quizzes);
+          setLoading(false);
+        };
 
-      fetchQuizzes();
+        fetchQuizzes();
+      }
     }
-  }, [user, router]);
+  }, [user, authLoading, router]);
 
-  if (loading) {
+  if (authLoading || loading) {
     return <Loading />;
   }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50">
-      <div className="container mx-auto px-4 py-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
         {/* Header Section */}
-        <div className="text-center mb-12">
-          <h1 className="text-5xl font-extrabold text-gray-800 mb-4">
+        <div className="text-center mb-8 sm:mb-12">
+          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-gray-800 mb-4">
             Available Quizzes
           </h1>
-          <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+          <p className="text-base sm:text-lg lg:text-xl text-gray-600 max-w-2xl mx-auto px-4">
             Challenge yourself with our collection of engaging quizzes. Test
             your knowledge and compete with others!
           </p>
         </div>
 
         {/* Quizzes Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-8">
           {quizzes.map((quiz) => (
             <div
               key={quiz._id}
               className="bg-white rounded-xl shadow-lg hover:shadow-xl overflow-hidden transform hover:scale-105 transition-all duration-300 border border-gray-100"
             >
               <div className="bg-gradient-to-r from-indigo-500 to-purple-600 h-2"></div>
-              <div className="p-6">
-                <h2 className="text-2xl font-bold text-gray-800 mb-3">
+              <div className="p-4 sm:p-6">
+                <h2 className="text-lg sm:text-xl lg:text-2xl font-bold text-gray-800 mb-3">
                   {quiz.title}
                 </h2>
-                <p className="text-gray-600 mb-6 line-clamp-3">
+                <p className="text-gray-600 mb-4 sm:mb-6 line-clamp-3 text-sm sm:text-base">
                   {quiz.description}
                 </p>
-                <div className="flex items-center justify-between">
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                   <Link
                     href={`/quiz/${quiz._id}`}
-                    className="inline-flex items-center bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-semibold py-3 px-6 rounded-lg transition-all duration-200 transform hover:scale-105"
+                    className="inline-flex items-center justify-center bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-semibold py-3 px-4 sm:px-6 rounded-lg transition-all duration-200 transform hover:scale-105 text-sm sm:text-base"
                   >
                     Start Quiz
                     <svg
@@ -80,7 +82,7 @@ const QuizzesPage = () => {
                       />
                     </svg>
                   </Link>
-                  <div className="text-sm text-gray-500">
+                  <div className="text-xs sm:text-sm text-gray-500 text-center sm:text-right">
                     {quiz.questions?.length || 0} questions
                   </div>
                 </div>
