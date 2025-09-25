@@ -2,11 +2,30 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useContext } from "react";
+import { useContext, useEffect } from "react";
 import AuthContext from "@/context/AuthContext";
 
 const HomePage = () => {
   const { user, loading } = useContext(AuthContext);
+
+  useEffect(() => {
+    document.title = "QuizApp - Create, Share & Take Interactive Quizzes";
+
+    // Update meta description
+    const metaDescription = document.querySelector('meta[name="description"]');
+    if (metaDescription) {
+      metaDescription.setAttribute(
+        "content",
+        "Create engaging quizzes, share them with friends, and test your knowledge. QuizApp makes learning fun with interactive quizzes on any topic."
+      );
+    } else {
+      const meta = document.createElement("meta");
+      meta.name = "description";
+      meta.content =
+        "Create engaging quizzes, share them with friends, and test your knowledge. QuizApp makes learning fun with interactive quizzes on any topic.";
+      document.head.appendChild(meta);
+    }
+  }, []);
 
   // Show loading while checking authentication
   if (loading) {
@@ -21,7 +40,7 @@ const HomePage = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 transition-colors duration-300">
+    <main className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 transition-colors duration-300">
       {/* Hero Section */}
       <section className="relative overflow-hidden bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-600">
         {/* Background Pattern */}
@@ -531,7 +550,7 @@ const HomePage = () => {
           </div>
         </div>
       </section>
-    </div>
+    </main>
   );
 };
 

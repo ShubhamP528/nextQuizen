@@ -18,6 +18,10 @@ const LoginPage = () => {
   const router = useRouter();
 
   useEffect(() => {
+    document.title = "Login | QuizApp";
+  }, []);
+
+  useEffect(() => {
     // Check if user came from quiz invite (client-side only)
     if (typeof window !== "undefined") {
       const urlParams = new URLSearchParams(window.location.search);
