@@ -1,7 +1,7 @@
 import dbConnect from "@/lib/db";
 import Quiz from "@/models/Quiz";
 
-const URL = "https://your-domain.com"; // Replace with your actual domain
+const URL = "https://next-quizen.vercel.app";
 
 export async function GET() {
   await dbConnect();
