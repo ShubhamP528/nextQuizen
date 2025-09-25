@@ -1,0 +1,16 @@
+{
+  "name": "QuizApp",
+  "short_name": "QuizApp",
+  "description": "Create, share, and play engaging quizzes on any topic.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#6366F1",
+  "icons": [
+    {
+      "src": "favicon.ico",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
