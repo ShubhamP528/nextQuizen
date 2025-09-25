@@ -321,7 +321,7 @@ const ProfilePage = () => {
                         {quiz.isPublic !== false && (
                           <button
                             onClick={() => handleShare(quiz)}
-                            className="flex items-center justify-center bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white font-semibold py-3 px-4 rounded-xl transition-all duration-200 transform hover:scale-105"
+                            className="flex items-center cursor-pointer justify-center bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white font-semibold py-3 px-4 rounded-xl transition-all duration-200 transform hover:scale-105"
                             title="Share Quiz"
                           >
                             <svg
@@ -414,7 +414,7 @@ const ProfilePage = () => {
                                 `${window.location.origin}/quiz/${quiz._id}`
                               )
                             }
-                            className="flex-1 flex items-center justify-center bg-gray-500 hover:bg-gray-600 text-white font-medium py-2 px-3 rounded-lg transition-all duration-200 text-sm"
+                            className="flex-1 flex cursor-pointer items-center justify-center bg-gray-500 hover:bg-gray-600 text-white font-medium py-2 px-3 rounded-lg transition-all duration-200 text-sm"
                           >
                             <span className="mr-1">🔗</span>
                             Copy Link
