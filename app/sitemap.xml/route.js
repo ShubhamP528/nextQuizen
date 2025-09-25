@@ -33,7 +33,7 @@ export async function GET() {
       (quiz) => `
     <url>
       <loc>${URL}/quiz/${quiz._id}</loc>
-      <lastmod>${quiz.updatedAt.toISOString()}</lastmod>
+      <lastmod>${(quiz.updatedAt || new Date()).toISOString()}</lastmod>
     </url>
   `
     )
