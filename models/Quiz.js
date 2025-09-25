@@ -30,6 +30,11 @@ const QuizSchema = new mongoose.Schema({
     type: mongoose.Schema.Types.ObjectId,
     ref: "User",
   },
+  isPublic: {
+    type: Boolean,
+    default: true,
+    required: true,
+  },
   createdAt: {
     type: Date,
     default: Date.now,

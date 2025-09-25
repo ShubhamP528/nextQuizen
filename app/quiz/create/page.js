@@ -3,10 +3,12 @@
 import { useState, useContext, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import AuthContext from "@/context/AuthContext";
+import { useToast } from "@/context/ToastContext";
 import Loading from "@/components/Loading";
 
 const CreateQuizPage = () => {
   const { user, loading: authLoading } = useContext(AuthContext);
+  const { success, error, warning } = useToast();
   const router = useRouter();
 
   useEffect(() => {
@@ -23,6 +25,7 @@ const CreateQuizPage = () => {
   const [topic, setTopic] = useState("");
   const [numQuestions, setNumQuestions] = useState(5);
   const [difficulty, setDifficulty] = useState("medium");
+  const [isPublic, setIsPublic] = useState(true);
   const [generating, setGenerating] = useState(false);
   const [creating, setCreating] = useState(false);
 
@@ -31,36 +34,48 @@ const CreateQuizPage = () => {
   }
 
   const handleGenerateQuiz = async () => {
-    if (!topic) {
-      alert("Please enter a topic to generate the quiz.");
+    if (!topic.trim()) {
+      error("Please enter a topic to generate the quiz");
       return;
     }
     if (numQuestions < 1 || numQuestions > 20) {
-      alert("Please enter a number of questions between 1 and 20.");
+      error("Please enter a number of questions between 1 and 20");
       return;
     }
-    setGenerating(true);
-    const res = await fetch("/api/generate-quiz", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        topic,
-        numQuestions: parseInt(numQuestions),
-        difficulty,
-      }),
-    });
 
-    if (res.ok) {
+    setGenerating(true);
+
+    try {
+      const res = await fetch("/api/generate-quiz", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          topic: topic.trim(),
+          numQuestions: parseInt(numQuestions),
+          difficulty,
+        }),
+      });
+
       const data = await res.json();
-      setTitle(data.quiz.title);
-      setDescription(data.quiz.description);
-      setQuestions(data.quiz.questions);
-    } else {
-      alert("Failed to generate quiz. Please try again.");
+
+      if (res.ok) {
+        setTitle(data.quiz.title);
+        setDescription(data.quiz.description);
+        setQuestions(data.quiz.questions);
+        success(
+          `Generated ${data.quiz.questions.length} questions successfully!`
+        );
+      } else {
+        error(data.message || "Failed to generate quiz. Please try again.");
+      }
+    } catch (err) {
+      console.error("Quiz generation error:", err);
+      error("Network error. Please check your connection and try again.");
+    } finally {
+      setGenerating(false);
     }
-    setGenerating(false);
   };
 
   const handleQuestionChange = (index, field, value) => {
@@ -84,34 +99,88 @@ const CreateQuizPage = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setCreating(true);
-    for (const q of questions) {
-      if (!q.options.includes(q.answer)) {
-        alert(
-          `The answer for question "${q.question}" is not one of the options.`
-        );
+
+    // Validation
+    if (!title.trim()) {
+      error("Please enter a quiz title");
+      return;
+    }
+
+    if (!description.trim()) {
+      error("Please enter a quiz description");
+      return;
+    }
+
+    if (questions.length === 0) {
+      error("Please add at least one question");
+      return;
+    }
+
+    // Validate each question
+    for (let i = 0; i < questions.length; i++) {
+      const q = questions[i];
+
+      if (!q.question.trim()) {
+        error(`Please enter text for question ${i + 1}`);
+        return;
+      }
+
+      const emptyOptions = q.options.filter((option) => !option.trim());
+      if (emptyOptions.length > 0) {
+        error(`Please fill in all options for question ${i + 1}`);
+        return;
+      }
+
+      if (!q.answer || !q.options.includes(q.answer)) {
+        error(`Please select a valid answer for question ${i + 1}`);
         return;
       }
     }
 
-    const token = localStorage.getItem("token");
-    if (token) {
-      const user = JSON.parse(atob(token.split(".")[1]));
-      await fetch("/api/quiz", {
+    setCreating(true);
+
+    try {
+      const token = localStorage.getItem("token");
+      if (!token) {
+        error("Please log in to create a quiz");
+        router.push("/login");
+        return;
+      }
+
+      const userData = JSON.parse(atob(token.split(".")[1]));
+
+      const res = await fetch("/api/quiz", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          title,
-          description,
-          questions,
-          createdBy: user.id,
+          title: title.trim(),
+          description: description.trim(),
+          questions: questions.map((q) => ({
+            ...q,
+            question: q.question.trim(),
+            options: q.options.map((opt) => opt.trim()),
+          })),
+          createdBy: userData.id,
+          isPublic: isPublic,
         }),
       });
-      router.push("/");
+
+      const data = await res.json();
+
+      if (res.ok) {
+        success("Quiz created successfully!");
+        router.push("/profile");
+      } else {
+        error(data.message || "Failed to create quiz. Please try again.");
+      }
+    } catch (err) {
+      console.error("Quiz creation error:", err);
+      error("Network error. Please check your connection and try again.");
+    } finally {
+      setCreating(false);
     }
-    setCreating(false);
   };
 
   return (
@@ -362,38 +431,118 @@ const CreateQuizPage = () => {
             </div>
             <form onSubmit={handleSubmit} className="space-y-6 sm:space-y-8">
               {/* Basic Info */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-                <div>
-                  <label
-                    htmlFor="title"
-                    className="block text-base sm:text-lg font-semibold text-gray-700 mb-2"
-                  >
-                    Quiz Title
-                  </label>
-                  <input
-                    type="text"
-                    id="title"
-                    value={title}
-                    onChange={(e) => setTitle(e.target.value)}
-                    className="block w-full px-4 py-3 sm:py-4 rounded-xl border-2 border-gray-200 bg-gray-50 text-gray-800 placeholder-gray-500 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 focus:bg-white transition-all duration-200 text-base sm:text-lg"
-                    placeholder="Enter an engaging title"
-                  />
+              <div className="space-y-4 sm:space-y-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+                  <div>
+                    <label
+                      htmlFor="title"
+                      className="block text-base sm:text-lg font-semibold text-gray-700 mb-2"
+                    >
+                      Quiz Title
+                    </label>
+                    <input
+                      type="text"
+                      id="title"
+                      value={title}
+                      onChange={(e) => setTitle(e.target.value)}
+                      className="block w-full px-4 py-3 sm:py-4 rounded-xl border-2 border-gray-200 bg-gray-50 text-gray-800 placeholder-gray-500 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 focus:bg-white transition-all duration-200 text-base sm:text-lg"
+                      placeholder="Enter an engaging title"
+                    />
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="description"
+                      className="block text-base sm:text-lg font-semibold text-gray-700 mb-2"
+                    >
+                      Description
+                    </label>
+                    <textarea
+                      id="description"
+                      value={description}
+                      onChange={(e) => setDescription(e.target.value)}
+                      className="block w-full px-4 py-3 sm:py-4 rounded-xl border-2 border-gray-200 bg-gray-50 text-gray-800 placeholder-gray-500 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 focus:bg-white transition-all duration-200 text-base sm:text-lg resize-none"
+                      placeholder="Describe your quiz"
+                      rows="4"
+                    />
+                  </div>
                 </div>
+
+                {/* Privacy Setting */}
                 <div>
-                  <label
-                    htmlFor="description"
-                    className="block text-base sm:text-lg font-semibold text-gray-700 mb-2"
-                  >
-                    Description
+                  <label className="block text-base sm:text-lg font-semibold text-gray-700 mb-4">
+                    Quiz Privacy
                   </label>
-                  <textarea
-                    id="description"
-                    value={description}
-                    onChange={(e) => setDescription(e.target.value)}
-                    className="block w-full px-4 py-3 sm:py-4 rounded-xl border-2 border-gray-200 bg-gray-50 text-gray-800 placeholder-gray-500 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 focus:bg-white transition-all duration-200 text-base sm:text-lg resize-none"
-                    placeholder="Describe your quiz"
-                    rows="4"
-                  />
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div
+                      className={`relative p-4 rounded-xl border-2 cursor-pointer transition-all duration-200 ${
+                        isPublic
+                          ? "border-indigo-500 bg-indigo-50"
+                          : "border-gray-200 bg-gray-50 hover:border-gray-300"
+                      }`}
+                      onClick={() => setIsPublic(true)}
+                    >
+                      <div className="flex items-center">
+                        <div
+                          className={`w-5 h-5 rounded-full border-2 mr-3 flex items-center justify-center ${
+                            isPublic
+                              ? "border-indigo-500 bg-indigo-500"
+                              : "border-gray-300"
+                          }`}
+                        >
+                          {isPublic && (
+                            <div className="w-2 h-2 bg-white rounded-full"></div>
+                          )}
+                        </div>
+                        <div>
+                          <div className="flex items-center">
+                            <span className="text-lg mr-2">🌍</span>
+                            <h3 className="font-semibold text-gray-800">
+                              Public Quiz
+                            </h3>
+                          </div>
+                          <p className="text-sm text-gray-600 mt-1">
+                            Anyone can find and play this quiz. Perfect for
+                            sharing!
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div
+                      className={`relative p-4 rounded-xl border-2 cursor-pointer transition-all duration-200 ${
+                        !isPublic
+                          ? "border-indigo-500 bg-indigo-50"
+                          : "border-gray-200 bg-gray-50 hover:border-gray-300"
+                      }`}
+                      onClick={() => setIsPublic(false)}
+                    >
+                      <div className="flex items-center">
+                        <div
+                          className={`w-5 h-5 rounded-full border-2 mr-3 flex items-center justify-center ${
+                            !isPublic
+                              ? "border-indigo-500 bg-indigo-500"
+                              : "border-gray-300"
+                          }`}
+                        >
+                          {!isPublic && (
+                            <div className="w-2 h-2 bg-white rounded-full"></div>
+                          )}
+                        </div>
+                        <div>
+                          <div className="flex items-center">
+                            <span className="text-lg mr-2">🔒</span>
+                            <h3 className="font-semibold text-gray-800">
+                              Private Quiz
+                            </h3>
+                          </div>
+                          <p className="text-sm text-gray-600 mt-1">
+                            Only you can access this quiz. Great for personal
+                            practice!
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
               {/* Questions Section */}

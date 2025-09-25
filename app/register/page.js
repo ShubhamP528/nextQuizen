@@ -4,6 +4,7 @@ import { useState, useContext, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { FiEye, FiEyeOff } from "react-icons/fi";
 import AuthContext from "@/context/AuthContext";
+import { useToast } from "@/context/ToastContext";
 import Loading from "@/components/Loading";
 
 const RegisterPage = () => {
@@ -12,12 +13,40 @@ const RegisterPage = () => {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [redirectMessage, setRedirectMessage] = useState("");
   const router = useRouter();
-  const { user, loading: authLoading } = useContext(AuthContext);
+  const { user, login, loading: authLoading } = useContext(AuthContext);
+  const { success, error } = useToast();
 
   useEffect(() => {
-    if (!authLoading && user) {
-      router.push("/");
+    // Check if user came from quiz invite (client-side only)
+    if (typeof window !== "undefined") {
+      const urlParams = new URLSearchParams(window.location.search);
+      const isInvite = urlParams.get("invite");
+      const redirectUrl = urlParams.get("redirect");
+
+      if (
+        isInvite === "true" &&
+        redirectUrl &&
+        redirectUrl.includes("/quiz/")
+      ) {
+        setRedirectMessage(
+          "🎯 You've been invited to take a quiz! Create an account to get started."
+        );
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!authLoading && user && typeof window !== "undefined") {
+      // Check if there's a redirect URL in query params
+      const urlParams = new URLSearchParams(window.location.search);
+      const redirectUrl = urlParams.get("redirect");
+      if (redirectUrl) {
+        router.push(decodeURIComponent(redirectUrl));
+      } else {
+        router.push("/");
+      }
     }
   }, [user, authLoading, router]);
 
@@ -27,19 +56,77 @@ const RegisterPage = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setLoading(true);
-    const res = await fetch("/api/auth/register", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ name, email, password }),
-    });
 
-    if (res.ok) {
-      router.push("/login");
+    // Validation
+    if (!name.trim()) {
+      error("Please enter your full name");
+      return;
     }
-    setLoading(false);
+
+    if (!email.trim()) {
+      error("Please enter your email address");
+      return;
+    }
+
+    if (!password.trim()) {
+      error("Please enter a password");
+      return;
+    }
+
+    if (password.length < 6) {
+      error("Password must be at least 6 characters long");
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      const res = await fetch("/api/auth/register", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          name: name.trim(),
+          email: email.trim(),
+          password,
+        }),
+      });
+
+      const data = await res.json();
+
+      if (res.ok) {
+        // If registration is successful and a token is returned, log the user in automatically
+        if (data.token) {
+          success(`Welcome to QuizApp, ${data.name}! You're now logged in.`);
+          // Check if there's a redirect URL in query params
+          if (typeof window !== "undefined") {
+            const urlParams = new URLSearchParams(window.location.search);
+            const redirectUrl = urlParams.get("redirect");
+            if (redirectUrl) {
+              login(data.token, decodeURIComponent(redirectUrl));
+            } else {
+              login(data.token);
+            }
+          } else {
+            login(data.token);
+          }
+        } else {
+          // Fallback: if no token is returned, redirect to login
+          success("Account created successfully! Please log in.");
+          router.push("/login");
+        }
+      } else {
+        error(
+          data.message || data.error || "Registration failed. Please try again."
+        );
+      }
+    } catch (err) {
+      console.error("Registration error:", err);
+      error("Network error. Please check your connection and try again.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -190,7 +277,7 @@ const RegisterPage = () => {
                 </div>
               </div>
               <p className="mt-2 text-sm text-gray-500">
-                Password should be at least 8 characters long
+                Password should be at least 6 characters long
               </p>
             </div>
 
@@ -250,7 +337,24 @@ const RegisterPage = () => {
             <p className="text-center text-gray-600">
               Already have an account?{" "}
               <button
-                onClick={() => router.push("/login")}
+                onClick={() => {
+                  if (typeof window !== "undefined") {
+                    const urlParams = new URLSearchParams(
+                      window.location.search
+                    );
+                    const isInvite = urlParams.get("invite");
+                    const redirectUrl = urlParams.get("redirect");
+                    if (isInvite && redirectUrl) {
+                      router.push(
+                        `/login?invite=${isInvite}&redirect=${redirectUrl}`
+                      );
+                    } else {
+                      router.push("/login");
+                    }
+                  } else {
+                    router.push("/login");
+                  }
+                }}
                 className="text-emerald-600 hover:text-emerald-700 font-semibold transition-colors cursor-pointer"
               >
                 Sign in here

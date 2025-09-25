@@ -4,10 +4,12 @@ import { useEffect, useState, useContext } from "react";
 import Link from "next/link";
 import Loading from "@/components/Loading";
 import AuthContext from "@/context/AuthContext";
+import { useToast } from "@/context/ToastContext";
 import { useRouter } from "next/navigation";
 
 const QuizzesPage = () => {
   const { user, loading: authLoading } = useContext(AuthContext);
+  const { error } = useToast();
   const router = useRouter();
   const [quizzes, setQuizzes] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -18,16 +20,27 @@ const QuizzesPage = () => {
         router.push("/login");
       } else {
         const fetchQuizzes = async () => {
-          const res = await fetch("/api/quiz");
-          const data = await res.json();
-          setQuizzes(data.quizzes);
-          setLoading(false);
+          try {
+            const res = await fetch("/api/quiz");
+            const data = await res.json();
+
+            if (res.ok) {
+              setQuizzes(data.quizzes || []);
+            } else {
+              error(data.message || "Failed to load quizzes");
+            }
+          } catch (err) {
+            console.error("Error fetching quizzes:", err);
+            error("Network error. Please check your connection and try again.");
+          } finally {
+            setLoading(false);
+          }
         };
 
         fetchQuizzes();
       }
     }
-  }, [user, authLoading, router]);
+  }, [user, authLoading, router, error]);
 
   if (authLoading || loading) {
     return <Loading />;

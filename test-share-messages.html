@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Quiz Share Messages - Before & After</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        max-width: 800px;
+        margin: 50px auto;
+        padding: 20px;
+        background: #f5f5f5;
+      }
+      .container {
+        background: white;
+        padding: 30px;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      }
+      .message-box {
+        background: #f8fafc;
+        border: 2px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 15px;
+        margin: 15px 0;
+        font-family: monospace;
+        white-space: pre-wrap;
+      }
+      .before {
+        border-color: #ef4444;
+        background: #fef2f2;
+      }
+      .after {
+        border-color: #10b981;
+        background: #f0fdf4;
+      }
+      .platform {
+        background: #e0f2fe;
+        border-left: 4px solid #0284c7;
+        padding: 15px;
+        margin: 20px 0;
+      }
+      h3 {
+        color: #1f2937;
+        margin-top: 30px;
+      }
+      .emoji {
+        font-size: 1.2em;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>📱 Quiz Share Messages - Before & After</h1>
+
+      <p>
+        Here's how the share messages have been improved to use proper invite
+        language:
+      </p>
+
+      <h3>🔗 Direct Share/Copy Link</h3>
+      <div class="platform">
+        <strong>❌ Before (Generic):</strong>
+        <div class="message-box before">
+          Check out this quiz: "General Knowledge Quiz" - Test your general
+          knowledge with these five questions!
+        </div>
+
+        <strong>✅ After (Invite):</strong>
+        <div class="message-box after">
+          🎯 You're invited to take this quiz: "General Knowledge Quiz" - Test
+          your general knowledge with these five questions!
+        </div>
+      </div>
+
+      <h3>📱 WhatsApp Share</h3>
+      <div class="platform">
+        <strong>❌ Before:</strong>
+        <div class="message-box before">
+          Check out this quiz: "General Knowledge Quiz" Test your general
+          knowledge with these five questions! Play it here:
+          http://localhost:3000/quiz/686a40c67a8b1513e363cad1
+        </div>
+
+        <strong>✅ After:</strong>
+        <div class="message-box after">
+          🎯 You're invited to take this quiz: "General Knowledge Quiz" Test
+          your general knowledge with these five questions! Take the quiz here:
+          http://localhost:3000/quiz/686a40c67a8b1513e363cad1
+        </div>
+      </div>
+
+      <h3>🐦 Twitter Share</h3>
+      <div class="platform">
+        <strong>❌ Before:</strong>
+        <div class="message-box before">
+          Check out this quiz: "General Knowledge Quiz"
+          http://localhost:3000/quiz/686a40c67a8b1513e363cad1
+        </div>
+
+        <strong>✅ After:</strong>
+        <div class="message-box after">
+          🎯 Quiz invitation: "General Knowledge Quiz" - Test your knowledge!
+          http://localhost:3000/quiz/686a40c67a8b1513e363cad1
+        </div>
+      </div>
+
+      <h3>📋 Native Share (Mobile)</h3>
+      <div class="platform">
+        <strong>✅ New Features:</strong>
+        <ul>
+          <li><strong>Title:</strong> "Quiz Invitation: [Quiz Title]"</li>
+          <li><strong>Text:</strong> Invite-specific messaging with emoji</li>
+          <li><strong>URL:</strong> Direct quiz link</li>
+          <li>
+            <strong>Success Message:</strong> "Quiz invitation shared
+            successfully!"
+          </li>
+        </ul>
+      </div>
+
+      <h3>🎯 Key Improvements</h3>
+      <ul>
+        <li>
+          <strong>Invite Language:</strong> "You're invited to take this quiz"
+          instead of "Check out this quiz"
+        </li>
+        <li><strong>Visual Appeal:</strong> 🎯 emoji to make it stand out</li>
+        <li>
+          <strong>Action-Oriented:</strong> "Take the quiz here" instead of
+          "Play it here"
+        </li>
+        <li>
+          <strong>Professional Tone:</strong> More formal invitation language
+        </li>
+        <li>
+          <strong>Clear Intent:</strong> Makes it clear this is a personal
+          invitation
+        </li>
+      </ul>
+
+      <h3>🧪 Test the New Messages</h3>
+      <p>To see the new invite messages in action:</p>
+      <ol>
+        <li>Go to your profile page</li>
+        <li>Find a public quiz</li>
+        <li>Click the "Invite" button (formerly "Share")</li>
+        <li>Try the different sharing options to see the new messages</li>
+      </ol>
+
+      <div style="text-align: center; margin-top: 30px">
+        <a
+          href="/profile"
+          style="
+            background: #0ea5e9;
+            color: white;
+            padding: 10px 20px;
+            text-decoration: none;
+            border-radius: 5px;
+          "
+          >Go to Profile</a
+        >
+      </div>
+    </div>
+  </body>
+</html>

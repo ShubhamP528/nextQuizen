@@ -2,6 +2,7 @@ import connectDB from "@/lib/db";
 import User from "@/models/User";
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
+import jwt from "jsonwebtoken";
 
 export async function POST(req) {
   await connectDB();
@@ -31,11 +32,23 @@ export async function POST(req) {
   });
 
   if (user) {
+    // Generate JWT token for automatic login
+    const token = jwt.sign(
+      {
+        id: user._id,
+        username: user.name,
+        email: user.email,
+      },
+      process.env.JWT_SECRET,
+      { expiresIn: "30d" }
+    );
+
     return NextResponse.json(
       {
         _id: user._id,
         name: user.name,
         email: user.email,
+        token: token,
       },
       { status: 201 }
     );

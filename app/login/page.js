@@ -3,6 +3,7 @@
 import { useState, useContext, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import AuthContext from "@/context/AuthContext";
+import { useToast } from "@/context/ToastContext";
 import { FiEye, FiEyeOff } from "react-icons/fi";
 import Loading from "@/components/Loading";
 
@@ -11,12 +12,40 @@ const LoginPage = () => {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [redirectMessage, setRedirectMessage] = useState("");
   const { login, user, loading: authLoading } = useContext(AuthContext);
+  const { success, error } = useToast();
   const router = useRouter();
 
   useEffect(() => {
-    if (!authLoading && user) {
-      router.push("/");
+    // Check if user came from quiz invite (client-side only)
+    if (typeof window !== "undefined") {
+      const urlParams = new URLSearchParams(window.location.search);
+      const isInvite = urlParams.get("invite");
+      const redirectUrl = urlParams.get("redirect");
+
+      if (
+        isInvite === "true" &&
+        redirectUrl &&
+        redirectUrl.includes("/quiz/")
+      ) {
+        setRedirectMessage(
+          "🎯 You've been invited to take a quiz! Please log in to continue."
+        );
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!authLoading && user && typeof window !== "undefined") {
+      // Check if there's a redirect URL in query params
+      const urlParams = new URLSearchParams(window.location.search);
+      const redirectUrl = urlParams.get("redirect");
+      if (redirectUrl) {
+        router.push(decodeURIComponent(redirectUrl));
+      } else {
+        router.push("/");
+      }
     }
   }, [user, authLoading, router]);
 
@@ -26,20 +55,43 @@ const LoginPage = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setLoading(true);
-    const res = await fetch("/api/auth/login", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ email, password }),
-    });
 
-    if (res.ok) {
-      const data = await res.json();
-      login(data.token);
+    // Validation
+    if (!email.trim()) {
+      error("Please enter your email address");
+      return;
     }
-    setLoading(false);
+
+    if (!password.trim()) {
+      error("Please enter your password");
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ email: email.trim(), password }),
+      });
+
+      const data = await res.json();
+
+      if (res.ok) {
+        success("Login successful! Welcome back!");
+        login(data.token);
+      } else {
+        error(data.message || "Invalid email or password");
+      }
+    } catch (err) {
+      console.error("Login error:", err);
+      error("Network error. Please check your connection and try again.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -66,7 +118,7 @@ const LoginPage = () => {
             Welcome Back!
           </h1>
           <p className="text-gray-600 text-sm sm:text-base">
-            Sign in to your QuizApp account
+            {redirectMessage || "Sign in to your QuizApp account"}
           </p>
         </div>
 
@@ -211,7 +263,24 @@ const LoginPage = () => {
             <p className="text-center text-gray-600">
               Don't have an account?{" "}
               <button
-                onClick={() => router.push("/register")}
+                onClick={() => {
+                  if (typeof window !== "undefined") {
+                    const urlParams = new URLSearchParams(
+                      window.location.search
+                    );
+                    const isInvite = urlParams.get("invite");
+                    const redirectUrl = urlParams.get("redirect");
+                    if (isInvite && redirectUrl) {
+                      router.push(
+                        `/register?invite=${isInvite}&redirect=${redirectUrl}`
+                      );
+                    } else {
+                      router.push("/register");
+                    }
+                  } else {
+                    router.push("/register");
+                  }
+                }}
                 className="text-indigo-600 hover:text-indigo-700 font-semibold transition-colors cursor-pointer"
               >
                 Sign up here

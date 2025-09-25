@@ -16,11 +16,19 @@ export const AuthProvider = ({ children }) => {
         const token = localStorage.getItem("token");
         if (token) {
           const userData = JSON.parse(atob(token.split(".")[1]));
-          setUser({ id: userData.id });
+
+          // Check if token is expired
+          if (userData.exp && userData.exp * 1000 < Date.now()) {
+            localStorage.removeItem("token");
+            setUser(null);
+          } else {
+            setUser({ id: userData.id, username: userData.username });
+          }
         }
       } catch (error) {
         console.error("Error parsing token:", error);
         localStorage.removeItem("token");
+        setUser(null);
       } finally {
         setLoading(false);
       }
@@ -29,11 +37,16 @@ export const AuthProvider = ({ children }) => {
     checkAuth();
   }, []);
 
-  const login = (token) => {
-    localStorage.setItem("token", token);
-    const userData = JSON.parse(atob(token.split(".")[1]));
-    setUser({ id: userData.id });
-    router.push("/");
+  const login = (token, redirectTo = "/") => {
+    try {
+      localStorage.setItem("token", token);
+      const userData = JSON.parse(atob(token.split(".")[1]));
+      setUser({ id: userData.id, username: userData.username });
+      router.push(redirectTo);
+    } catch (error) {
+      console.error("Error during login:", error);
+      localStorage.removeItem("token");
+    }
   };
 
   const logout = () => {

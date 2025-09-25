@@ -5,7 +5,8 @@ import { NextResponse } from "next/server";
 export async function GET() {
   await connectDB();
 
-  const quizzes = await Quiz.find({});
+  // Only return public quizzes for the general quiz listing
+  const quizzes = await Quiz.find({ isPublic: true });
 
   return NextResponse.json({ quizzes }, { status: 200 });
 }
@@ -13,7 +14,8 @@ export async function GET() {
 export async function POST(req) {
   await connectDB();
 
-  const { title, description, questions, createdBy } = await req.json();
+  const { title, description, questions, createdBy, isPublic } =
+    await req.json();
 
   if (!title || !questions || !createdBy) {
     return NextResponse.json(
@@ -27,6 +29,7 @@ export async function POST(req) {
     description,
     questions,
     createdBy,
+    isPublic: isPublic !== undefined ? Boolean(isPublic) : true, // Ensure proper boolean
   });
 
   if (quiz) {

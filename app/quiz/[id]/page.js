@@ -5,9 +5,11 @@ import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import Loading from "@/components/Loading";
 import AuthContext from "@/context/AuthContext";
+import { useToast } from "@/context/ToastContext";
 
 const QuizPage = () => {
   const { user, loading: authLoading } = useContext(AuthContext);
+  const { success, error } = useToast();
   const [quiz, setQuiz] = useState(null);
   const [answers, setAnswers] = useState({});
   const [score, setScore] = useState(null);
@@ -20,19 +22,41 @@ const QuizPage = () => {
   useEffect(() => {
     if (!authLoading) {
       if (user === null) {
-        router.push("/login");
+        // Redirect to login with quiz invite parameters
+        router.push(
+          `/login?invite=true&redirect=${encodeURIComponent(`/quiz/${id}`)}`
+        );
       } else if (id) {
         const fetchQuiz = async () => {
-          const res = await fetch(`/api/quiz/${id}`);
-          const data = await res.json();
-          setQuiz(data.quiz);
-          setLoading(false);
+          try {
+            const res = await fetch(`/api/quiz/${id}`);
+            const data = await res.json();
+
+            if (res.ok) {
+              // Check if user can access this quiz
+              if (data.quiz.isPublic || data.quiz.createdBy === user.id) {
+                setQuiz(data.quiz);
+              } else {
+                error("This quiz is private and you don't have access to it");
+                router.push("/quizzes");
+              }
+            } else {
+              error(data.message || "Failed to load quiz");
+              router.push("/quizzes");
+            }
+          } catch (err) {
+            console.error("Error fetching quiz:", err);
+            error("Network error. Please check your connection.");
+            router.push("/quizzes");
+          } finally {
+            setLoading(false);
+          }
         };
 
         fetchQuiz();
       }
     }
-  }, [id, user, authLoading, router]);
+  }, [id, user, authLoading, router, error]);
 
   const handleAnswerChange = (option) => {
     setAnswers({
@@ -56,6 +80,23 @@ const QuizPage = () => {
   };
 
   const handleSubmit = async () => {
+    // Check if all questions are answered
+    const unansweredQuestions = [];
+    for (let i = 0; i < quiz.questions.length; i++) {
+      if (!answers[i]) {
+        unansweredQuestions.push(i + 1);
+      }
+    }
+
+    if (unansweredQuestions.length > 0) {
+      error(
+        `Please answer question${
+          unansweredQuestions.length > 1 ? "s" : ""
+        } ${unansweredQuestions.join(", ")}`
+      );
+      return;
+    }
+
     let correctAnswers = 0;
     quiz.questions.forEach((question, index) => {
       if (answers[index] === question.answer) {
@@ -65,20 +106,34 @@ const QuizPage = () => {
     const calculatedScore = (correctAnswers / quiz.questions.length) * 100;
     setScore(calculatedScore);
 
-    const token = localStorage.getItem("token");
-    if (token) {
-      const user = JSON.parse(atob(token.split(".")[1]));
-      await fetch("/api/quiz/submit", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          quiz: id,
-          user: user.id,
-          score: calculatedScore,
-        }),
-      });
+    // Submit score to backend
+    try {
+      const token = localStorage.getItem("token");
+      if (token) {
+        const userData = JSON.parse(atob(token.split(".")[1]));
+        const res = await fetch("/api/quiz/submit", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            quiz: id,
+            user: userData.id,
+            score: calculatedScore,
+          }),
+        });
+
+        if (res.ok) {
+          success(`Quiz completed! You scored ${calculatedScore.toFixed(1)}%`);
+        } else {
+          error(
+            "Failed to save your score, but you can still see your results"
+          );
+        }
+      }
+    } catch (err) {
+      console.error("Error submitting quiz:", err);
+      error("Failed to save your score, but you can still see your results");
     }
   };
 

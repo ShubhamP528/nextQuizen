@@ -20,13 +20,14 @@ export async function PUT(req, { params }) {
   await connectDB();
 
   const { id } = params;
-  const { title, description, questions } = await req.json();
+  const { title, description, questions, isPublic } = await req.json();
 
-  const quiz = await Quiz.findByIdAndUpdate(
-    id,
-    { title, description, questions },
-    { new: true }
-  );
+  const updateData = { title, description, questions };
+  if (isPublic !== undefined) {
+    updateData.isPublic = isPublic;
+  }
+
+  const quiz = await Quiz.findByIdAndUpdate(id, updateData, { new: true });
 
   if (quiz) {
     return NextResponse.json({ quiz }, { status: 200 });

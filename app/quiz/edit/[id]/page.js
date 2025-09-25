@@ -3,11 +3,13 @@
 import { useEffect, useState, useContext } from "react";
 import { useRouter, useParams } from "next/navigation";
 import AuthContext from "@/context/AuthContext";
+import { useToast } from "@/context/ToastContext";
 import Loading from "@/components/Loading";
 import { FaTrash } from "react-icons/fa";
 
 const EditQuizPage = () => {
   const { user, loading: authLoading } = useContext(AuthContext);
+  const { success, error } = useToast();
   const router = useRouter();
   const params = useParams();
   const { id } = params;
@@ -15,6 +17,7 @@ const EditQuizPage = () => {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [questions, setQuestions] = useState([]);
+  const [isPublic, setIsPublic] = useState(true);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
@@ -24,17 +27,33 @@ const EditQuizPage = () => {
         router.push("/login");
       } else if (id) {
         const fetchQuiz = async () => {
-          const res = await fetch(`/api/quiz/${id}`);
-          const data = await res.json();
-          setTitle(data.quiz.title);
-          setDescription(data.quiz.description);
-          setQuestions(data.quiz.questions);
-          setLoading(false);
+          try {
+            const res = await fetch(`/api/quiz/${id}`);
+            const data = await res.json();
+
+            if (res.ok) {
+              setTitle(data.quiz.title);
+              setDescription(data.quiz.description);
+              setQuestions(data.quiz.questions);
+              setIsPublic(
+                data.quiz.isPublic !== undefined ? data.quiz.isPublic : true
+              );
+            } else {
+              error(data.message || "Failed to load quiz");
+              router.push("/profile");
+            }
+          } catch (err) {
+            console.error("Error fetching quiz:", err);
+            error("Network error. Please check your connection.");
+            router.push("/profile");
+          } finally {
+            setLoading(false);
+          }
         };
         fetchQuiz();
       }
     }
-  }, [user, authLoading, router, id]);
+  }, [user, authLoading, router, id, error]);
 
   const handleQuestionChange = (index, field, value) => {
     const newQuestions = [...questions];
@@ -62,24 +81,20 @@ const EditQuizPage = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setSaving(true);
 
     // Validation
     if (!title.trim()) {
-      alert("Please enter a quiz title.");
-      setSaving(false);
+      error("Please enter a quiz title");
       return;
     }
 
     if (!description.trim()) {
-      alert("Please enter a quiz description.");
-      setSaving(false);
+      error("Please enter a quiz description");
       return;
     }
 
     if (questions.length === 0) {
-      alert("Please add at least one question.");
-      setSaving(false);
+      error("Please add at least one question");
       return;
     }
 
@@ -87,24 +102,23 @@ const EditQuizPage = () => {
       const q = questions[i];
 
       if (!q.question.trim()) {
-        alert(`Please enter text for question ${i + 1}.`);
-        setSaving(false);
+        error(`Please enter text for question ${i + 1}`);
         return;
       }
 
       const emptyOptions = q.options.filter((option) => !option.trim());
       if (emptyOptions.length > 0) {
-        alert(`Please fill in all options for question ${i + 1}.`);
-        setSaving(false);
+        error(`Please fill in all options for question ${i + 1}`);
         return;
       }
 
       if (!q.answer || !q.options.includes(q.answer)) {
-        alert(`Please select a valid answer for question ${i + 1}.`);
-        setSaving(false);
+        error(`Please select a valid answer for question ${i + 1}`);
         return;
       }
     }
+
+    setSaving(true);
 
     try {
       const response = await fetch(`/api/quiz/${id}`, {
@@ -120,19 +134,24 @@ const EditQuizPage = () => {
             question: q.question.trim(),
             options: q.options.map((opt) => opt.trim()),
           })),
+          isPublic: isPublic,
         }),
       });
 
+      const data = await response.json();
+
       if (response.ok) {
+        success("Quiz updated successfully!");
         router.push("/profile");
       } else {
-        alert("Failed to save quiz. Please try again.");
+        error(data.message || "Failed to save quiz. Please try again.");
       }
-    } catch (error) {
-      alert("An error occurred while saving. Please try again.");
+    } catch (err) {
+      console.error("Quiz update error:", err);
+      error("Network error. Please check your connection and try again.");
+    } finally {
+      setSaving(false);
     }
-
-    setSaving(false);
   };
 
   if (authLoading || loading) {
@@ -170,41 +189,119 @@ const EditQuizPage = () => {
                 </h2>
               </div>
 
-              <div className="grid grid-cols-1 gap-6">
-                <div>
-                  <label
-                    htmlFor="title"
-                    className="block text-lg font-semibold text-gray-700 mb-2"
-                  >
-                    Quiz Title
-                  </label>
-                  <input
-                    type="text"
-                    id="title"
-                    value={title}
-                    onChange={(e) => setTitle(e.target.value)}
-                    className="w-full px-4 py-4 rounded-xl border-2 border-gray-200 bg-gray-50 text-gray-800 placeholder-gray-500 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 focus:bg-white transition-all duration-200 text-base sm:text-lg"
-                    placeholder="Enter an engaging quiz title..."
-                    required
-                  />
+              <div className="space-y-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div>
+                    <label
+                      htmlFor="title"
+                      className="block text-lg font-semibold text-gray-700 mb-2"
+                    >
+                      Quiz Title
+                    </label>
+                    <input
+                      type="text"
+                      id="title"
+                      value={title}
+                      onChange={(e) => setTitle(e.target.value)}
+                      className="w-full px-4 py-4 rounded-xl border-2 border-gray-200 bg-gray-50 text-gray-800 placeholder-gray-500 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 focus:bg-white transition-all duration-200 text-base sm:text-lg"
+                      placeholder="Enter an engaging quiz title..."
+                      required
+                    />
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="description"
+                      className="block text-lg font-semibold text-gray-700 mb-2"
+                    >
+                      Description
+                    </label>
+                    <textarea
+                      id="description"
+                      value={description}
+                      onChange={(e) => setDescription(e.target.value)}
+                      rows="4"
+                      className="w-full px-4 py-4 rounded-xl border-2 border-gray-200 bg-gray-50 text-gray-800 placeholder-gray-500 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 focus:bg-white transition-all duration-200 text-base sm:text-lg resize-none"
+                      placeholder="Describe what this quiz is about..."
+                      required
+                    />
+                  </div>
                 </div>
 
+                {/* Privacy Setting */}
                 <div>
-                  <label
-                    htmlFor="description"
-                    className="block text-lg font-semibold text-gray-700 mb-2"
-                  >
-                    Description
+                  <label className="block text-lg font-semibold text-gray-700 mb-4">
+                    Quiz Privacy
                   </label>
-                  <textarea
-                    id="description"
-                    value={description}
-                    onChange={(e) => setDescription(e.target.value)}
-                    rows="4"
-                    className="w-full px-4 py-4 rounded-xl border-2 border-gray-200 bg-gray-50 text-gray-800 placeholder-gray-500 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 focus:bg-white transition-all duration-200 text-base sm:text-lg resize-none"
-                    placeholder="Describe what this quiz is about..."
-                    required
-                  />
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div
+                      className={`relative p-4 rounded-xl border-2 cursor-pointer transition-all duration-200 ${
+                        isPublic
+                          ? "border-indigo-500 bg-indigo-50"
+                          : "border-gray-200 bg-gray-50 hover:border-gray-300"
+                      }`}
+                      onClick={() => setIsPublic(true)}
+                    >
+                      <div className="flex items-center">
+                        <div
+                          className={`w-5 h-5 rounded-full border-2 mr-3 flex items-center justify-center ${
+                            isPublic
+                              ? "border-indigo-500 bg-indigo-500"
+                              : "border-gray-300"
+                          }`}
+                        >
+                          {isPublic && (
+                            <div className="w-2 h-2 bg-white rounded-full"></div>
+                          )}
+                        </div>
+                        <div>
+                          <div className="flex items-center">
+                            <span className="text-lg mr-2">🌍</span>
+                            <h3 className="font-semibold text-gray-800">
+                              Public Quiz
+                            </h3>
+                          </div>
+                          <p className="text-sm text-gray-600 mt-1">
+                            Anyone can find and play this quiz
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div
+                      className={`relative p-4 rounded-xl border-2 cursor-pointer transition-all duration-200 ${
+                        !isPublic
+                          ? "border-indigo-500 bg-indigo-50"
+                          : "border-gray-200 bg-gray-50 hover:border-gray-300"
+                      }`}
+                      onClick={() => setIsPublic(false)}
+                    >
+                      <div className="flex items-center">
+                        <div
+                          className={`w-5 h-5 rounded-full border-2 mr-3 flex items-center justify-center ${
+                            !isPublic
+                              ? "border-indigo-500 bg-indigo-500"
+                              : "border-gray-300"
+                          }`}
+                        >
+                          {!isPublic && (
+                            <div className="w-2 h-2 bg-white rounded-full"></div>
+                          )}
+                        </div>
+                        <div>
+                          <div className="flex items-center">
+                            <span className="text-lg mr-2">🔒</span>
+                            <h3 className="font-semibold text-gray-800">
+                              Private Quiz
+                            </h3>
+                          </div>
+                          <p className="text-sm text-gray-600 mt-1">
+                            Only you can access this quiz
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>

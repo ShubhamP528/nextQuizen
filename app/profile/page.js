@@ -4,10 +4,12 @@ import { useEffect, useState, useContext } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import AuthContext from "@/context/AuthContext";
+import { useToast } from "@/context/ToastContext";
 import Loading from "@/components/Loading";
 
 const ProfilePage = () => {
   const { user, loading: authLoading } = useContext(AuthContext);
+  const { success, error } = useToast();
   const [quizzes, setQuizzes] = useState([]);
   const [playedQuizzes, setPlayedQuizzes] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -47,15 +49,94 @@ const ProfilePage = () => {
     }
   }, [user, authLoading, router]);
 
-  const handleDelete = async (id) => {
-    if (confirm("Are you sure you want to delete this quiz?")) {
-      setDeleting(id);
-      await fetch(`/api/quiz/${id}`, {
-        method: "DELETE",
-      });
-      setQuizzes(quizzes.filter((quiz) => quiz._id !== id));
-      setDeleting(null);
+  const handleDelete = async (quizId, quizTitle) => {
+    if (
+      confirm(
+        `Are you sure you want to delete "${quizTitle}"? This action cannot be undone.`
+      )
+    ) {
+      setDeleting(quizId);
+
+      try {
+        const res = await fetch(`/api/quiz/${quizId}`, {
+          method: "DELETE",
+        });
+
+        if (res.ok) {
+          setQuizzes(quizzes.filter((quiz) => quiz._id !== quizId));
+          success(`Quiz "${quizTitle}" deleted successfully`);
+        } else {
+          const data = await res.json();
+          error(data.message || "Failed to delete quiz. Please try again.");
+        }
+      } catch (err) {
+        console.error("Delete quiz error:", err);
+        error("Network error. Please check your connection and try again.");
+      } finally {
+        setDeleting(null);
+      }
     }
+  };
+
+  const handleShare = async (quiz) => {
+    const quizUrl = `${window.location.origin}/quiz/${quiz._id}`;
+    const shareText = `🎯 You're invited to take this quiz: "${quiz.title}"${
+      quiz.description ? ` - ${quiz.description}` : ""
+    }`;
+
+    if (navigator.share) {
+      // Use native sharing if available (mobile devices)
+      try {
+        await navigator.share({
+          title: `Quiz Invitation: ${quiz.title}`,
+          text: shareText,
+          url: quizUrl,
+        });
+        success("Quiz invitation shared successfully!");
+      } catch (err) {
+        if (err.name !== "AbortError") {
+          // Fallback to clipboard if native sharing fails
+          handleCopyLink(quizUrl);
+        }
+      }
+    } else {
+      // Fallback to clipboard for desktop
+      handleCopyLink(quizUrl);
+    }
+  };
+
+  const handleCopyLink = async (url) => {
+    try {
+      await navigator.clipboard.writeText(url);
+      success("Quiz invitation link copied to clipboard!");
+    } catch (err) {
+      // Fallback for older browsers
+      const textArea = document.createElement("textarea");
+      textArea.value = url;
+      document.body.appendChild(textArea);
+      textArea.select();
+      document.execCommand("copy");
+      document.body.removeChild(textArea);
+      success("Quiz invitation link copied to clipboard!");
+    }
+  };
+
+  const shareToWhatsApp = (quiz) => {
+    const quizUrl = `${window.location.origin}/quiz/${quiz._id}`;
+    const message = `🎯 You're invited to take this quiz: "${quiz.title}"\n\n${
+      quiz.description || "Test your knowledge!"
+    }\n\nTake the quiz here: ${quizUrl}`;
+    const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(message)}`;
+    window.open(whatsappUrl, "_blank");
+  };
+
+  const shareToTwitter = (quiz) => {
+    const quizUrl = `${window.location.origin}/quiz/${quiz._id}`;
+    const message = `🎯 Quiz invitation: "${quiz.title}" - Test your knowledge! ${quizUrl}`;
+    const twitterUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(
+      message
+    )}`;
+    window.open(twitterUrl, "_blank");
   };
 
   if (authLoading || loading) {
@@ -187,70 +268,62 @@ const ProfilePage = () => {
                   <div className="bg-gradient-to-r from-rose-400 to-pink-500 h-2"></div>
                   <div className="p-6">
                     <div className="flex items-start justify-between mb-4">
-                      <h3 className="text-xl font-bold text-gray-800 flex-1 mr-2">
-                        {quiz.title}
-                      </h3>
-                      <span className="bg-gray-100 text-gray-600 px-2 py-1 rounded-full text-xs font-semibold">
-                        {quiz.questions?.length || 0} Q's
-                      </span>
+                      <div className="flex-1 mr-2">
+                        <h3 className="text-xl font-bold text-gray-800 mb-2">
+                          {quiz.title}
+                        </h3>
+                        <div className="flex items-center gap-2">
+                          <span className="bg-gray-100 text-gray-600 px-2 py-1 rounded-full text-xs font-semibold">
+                            {quiz.questions?.length || 0} Q's
+                          </span>
+                          <span
+                            className={`px-2 py-1 rounded-full text-xs font-semibold ${
+                              quiz.isPublic !== false
+                                ? "bg-green-100 text-green-700"
+                                : "bg-orange-100 text-orange-700"
+                            }`}
+                          >
+                            {quiz.isPublic !== false
+                              ? "🌍 Public"
+                              : "🔒 Private"}
+                          </span>
+                        </div>
+                      </div>
                     </div>
 
                     <p className="text-gray-600 mb-6 line-clamp-3">
                       {quiz.description}
                     </p>
 
-                    <div className="flex gap-3">
-                      <Link
-                        href={`/quiz/edit/${quiz._id}`}
-                        className="flex-1 flex items-center justify-center bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-500 hover:to-orange-600 text-white font-semibold py-3 px-4 rounded-xl transition-all duration-200 transform hover:scale-105"
-                      >
-                        <svg
-                          className="w-4 h-4 mr-2"
-                          fill="none"
-                          stroke="currentColor"
-                          viewBox="0 0 24 24"
+                    <div className="space-y-3">
+                      {/* Action Buttons Row 1 */}
+                      <div className="flex gap-3">
+                        <Link
+                          href={`/quiz/edit/${quiz._id}`}
+                          className="flex-1 flex items-center justify-center bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-500 hover:to-orange-600 text-white font-semibold py-3 px-4 rounded-xl transition-all duration-200 transform hover:scale-105"
                         >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
-                          />
-                        </svg>
-                        Edit
-                      </Link>
+                          <svg
+                            className="w-4 h-4 mr-2"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={2}
+                              d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                            />
+                          </svg>
+                          Edit
+                        </Link>
 
-                      <button
-                        onClick={() => handleDelete(quiz._id)}
-                        className="flex items-center justify-center bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white font-semibold py-3 px-4 rounded-xl transition-all duration-200 transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none cursor-pointer"
-                        disabled={deleting === quiz._id}
-                      >
-                        {deleting === quiz._id ? (
-                          <div className="flex items-center">
-                            <svg
-                              className="animate-spin -ml-1 mr-2 h-4 w-4 text-white"
-                              xmlns="http://www.w3.org/2000/svg"
-                              fill="none"
-                              viewBox="0 0 24 24"
-                            >
-                              <circle
-                                className="opacity-25"
-                                cx="12"
-                                cy="12"
-                                r="10"
-                                stroke="currentColor"
-                                strokeWidth="4"
-                              ></circle>
-                              <path
-                                className="opacity-75"
-                                fill="currentColor"
-                                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                              ></path>
-                            </svg>
-                            Deleting...
-                          </div>
-                        ) : (
-                          <>
+                        {quiz.isPublic !== false && (
+                          <button
+                            onClick={() => handleShare(quiz)}
+                            className="flex items-center justify-center bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white font-semibold py-3 px-4 rounded-xl transition-all duration-200 transform hover:scale-105"
+                            title="Share Quiz"
+                          >
                             <svg
                               className="w-4 h-4 mr-2"
                               fill="none"
@@ -261,13 +334,93 @@ const ProfilePage = () => {
                                 strokeLinecap="round"
                                 strokeLinejoin="round"
                                 strokeWidth={2}
-                                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                                d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.367 2.684 3 3 0 00-5.367-2.684z"
                               />
                             </svg>
-                            Delete
-                          </>
+                            Share
+                          </button>
                         )}
-                      </button>
+
+                        <button
+                          onClick={() => handleDelete(quiz._id, quiz.title)}
+                          className="flex items-center justify-center bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white font-semibold py-3 px-4 rounded-xl transition-all duration-200 transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none cursor-pointer"
+                          disabled={deleting === quiz._id}
+                        >
+                          {deleting === quiz._id ? (
+                            <div className="flex items-center">
+                              <svg
+                                className="animate-spin -ml-1 mr-2 h-4 w-4 text-white"
+                                xmlns="http://www.w3.org/2000/svg"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                              >
+                                <circle
+                                  className="opacity-25"
+                                  cx="12"
+                                  cy="12"
+                                  r="10"
+                                  stroke="currentColor"
+                                  strokeWidth="4"
+                                ></circle>
+                                <path
+                                  className="opacity-75"
+                                  fill="currentColor"
+                                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                                ></path>
+                              </svg>
+                              Deleting...
+                            </div>
+                          ) : (
+                            <>
+                              <svg
+                                className="w-4 h-4 mr-2"
+                                fill="none"
+                                stroke="currentColor"
+                                viewBox="0 0 24 24"
+                              >
+                                <path
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  strokeWidth={2}
+                                  d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                                />
+                              </svg>
+                              Delete
+                            </>
+                          )}
+                        </button>
+                      </div>
+
+                      {/* Social Sharing Row (only for public quizzes) */}
+                      {quiz.isPublic !== false && (
+                        <div className="flex gap-2">
+                          <button
+                            onClick={() => shareToWhatsApp(quiz)}
+                            className="flex-1 flex items-center justify-center bg-green-500 hover:bg-green-600 text-white font-medium py-2 px-3 rounded-lg transition-all duration-200 text-sm"
+                          >
+                            <span className="mr-1">📱</span>
+                            WhatsApp
+                          </button>
+                          <button
+                            onClick={() => shareToTwitter(quiz)}
+                            className="flex-1 flex items-center justify-center bg-blue-400 hover:bg-blue-500 text-white font-medium py-2 px-3 rounded-lg transition-all duration-200 text-sm"
+                          >
+                            <span className="mr-1">🐦</span>
+                            Twitter
+                          </button>
+                          <button
+                            onClick={() =>
+                              handleCopyLink(
+                                `${window.location.origin}/quiz/${quiz._id}`
+                              )
+                            }
+                            className="flex-1 flex items-center justify-center bg-gray-500 hover:bg-gray-600 text-white font-medium py-2 px-3 rounded-lg transition-all duration-200 text-sm"
+                          >
+                            <span className="mr-1">🔗</span>
+                            Copy Link
+                          </button>
+                        </div>
+                      )}
                     </div>
                   </div>
                 </div>
