@@ -23,6 +23,10 @@ export const metadata = {
   description:
     "Create, share, and play engaging quizzes on any topic. Powered by AI to make learning fun and interactive.",
   keywords: ["quiz", "quiz app", "ai quiz", "online quiz", "create quiz"],
+  icons: {
+    icon: "/favicon.ico",
+    apple: "/apple-touch-icon.png",
+  },
 };
 
 export default function RootLayout({ children }) {
@@ -35,10 +39,6 @@ export default function RootLayout({ children }) {
         />
         <link rel="manifest" href="/manifest.json" />
         <meta name="theme-color" content="#6366F1" />
-        <link
-          rel="icon"
-          href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><defs><linearGradient id="a" x1="0" y1="0" x2="0" y2="100%"><stop offset="0%" stop-color="%236366F1"/><stop offset="100%" stop-color="%238B5CF6"/></linearGradient></defs><path fill="url(%23a)" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'
-        />
       </head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
