@@ -14,11 +14,20 @@ export default function Tabs({ items, value, onChange, className }) {
   const current = pathname + (search.toString() ? `?${search}` : "");
 
   return (
-    <div role="tablist" className={cn("flex gap-1 overflow-x-auto border-b border-line", className)}>
+    // The divider is an inset shadow, not a border, so the active underline can sit on it
+    // without overflowing (which made Windows show a vertical scrollbar). The row still
+    // scrolls sideways on narrow screens, with the scrollbar hidden.
+    <div
+      role="tablist"
+      className={cn(
+        "relative flex gap-1 overflow-x-auto overflow-y-hidden shadow-[inset_0_-1px_0_var(--color-line)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+        className
+      )}
+    >
       {items.map((item) => {
         const active = item.href ? current === item.href || (item.match && item.match(pathname, search)) : value === item.value;
         const cls = cn(
-          "-mb-px inline-flex items-center gap-2 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-semibold transition-colors",
+          "inline-flex shrink-0 items-center gap-2 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-semibold transition-colors",
           active ? "border-ink text-ink" : "border-transparent text-muted hover:text-ink"
         );
         const count = item.count !== undefined && (

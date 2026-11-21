@@ -2,7 +2,7 @@ import { useId } from "react";
 import { cn } from "@/lib/format";
 
 const control =
-  "w-full rounded-[var(--radius-control)] border border-line-strong bg-card px-3 text-[15px] text-ink placeholder:text-muted/70 " +
+  "rounded-[var(--radius-control)] border border-line-strong bg-card px-3 text-[15px] text-ink placeholder:text-muted/70 " +
   "transition-colors focus:border-brand focus:outline-none focus:ring-3 focus:ring-brand/15 disabled:bg-paper disabled:text-muted " +
   "aria-[invalid=true]:border-pen aria-[invalid=true]:focus:ring-pen/15";
 
@@ -36,11 +36,11 @@ export function Field({ label, hint, error, children, className, optional }) {
 }
 
 export function Input({ className, ...props }) {
-  return <input className={cn(control, "h-10", className)} {...props} />;
+  return <input className={cn(control, widthOf(className), "h-10", className)} {...props} />;
 }
 
 export function Textarea({ className, rows = 3, ...props }) {
-  return <textarea rows={rows} className={cn(control, "py-2 leading-relaxed resize-y", className)} {...props} />;
+  return <textarea rows={rows} className={cn(control, widthOf(className), "py-2 leading-relaxed resize-y", className)} {...props} />;
 }
 
 export function Select({ className, children, ...props }) {
@@ -48,6 +48,7 @@ export function Select({ className, children, ...props }) {
     <select
       className={cn(
         control,
+        widthOf(className),
         "h-10 appearance-none bg-[url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%2366728f'%3E%3Cpath d='M5.5 7.5 10 12l4.5-4.5'/%3E%3C/svg%3E\")] bg-[length:18px] bg-[right_10px_center] bg-no-repeat pr-9",
         className
       )}
@@ -82,4 +83,12 @@ export function Switch({ checked, onChange, label, description, disabled }) {
       </span>
     </label>
   );
+}
+
+/**
+ * Controls fill their container unless the caller sets a width (e.g. "w-40").
+ * Applying both made `w-full` win, which squashed fixed-width controls in table cells.
+ */
+function widthOf(className = "") {
+  return /(^|\s)w-/.test(className) ? "" : "w-full";
 }

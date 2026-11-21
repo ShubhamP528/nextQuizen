@@ -137,8 +137,66 @@ export default function PeopleManager({ me, orgType, terms, canManage, members, 
           </p>
         </div>
 
+        {filtered.length > 0 && (
+          // Phones: one card per person instead of a sideways-scrolling table
+          <ul className="divide-y divide-line border-t border-line sm:hidden">
+            {filtered.map((m) => {
+              const canEdit = editable(m);
+              return (
+                <li key={m.id} className="space-y-3 px-4 py-4">
+                  <div className="flex items-start gap-3">
+                    <Avatar name={m.name} size={36} />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate font-semibold">
+                        {m.name}
+                        {m.userId === me.id && <span className="font-normal text-muted"> (you)</span>}
+                      </p>
+                      <p className="truncate text-[13px] text-muted">{m.email}</p>
+                      <p className="mt-0.5 text-[12px] text-muted">
+                        Joined {formatDate(m.joinedAt)}, {m.lastLoginAt ? `last signed in ${timeAgo(m.lastLoginAt)}` : "never signed in"}
+                      </p>
+                    </div>
+                    {canManage && canEdit && (
+                      <Button size="icon" variant="danger-ghost" onClick={() => setRemoving(m)} aria-label={`Remove ${m.name}`} title="Remove">
+                        <Icon name="trash" className="size-4" />
+                      </Button>
+                    )}
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2 pl-12">
+                    {canEdit ? (
+                      <Select
+                        aria-label={`Role for ${m.name}`}
+                        value={m.role}
+                        onChange={(e) => update(m, { role: e.target.value }, `${m.name} is now ${label(e.target.value).toLowerCase()}`)}
+                        className="h-9 w-40 text-sm"
+                      >
+                        {[...new Set([m.role, ...roles])].map((r) => (
+                          <option key={r} value={r} disabled={!roles.includes(r)}>
+                            {label(r)}
+                          </option>
+                        ))}
+                      </Select>
+                    ) : (
+                      <Badge tone={m.role === "owner" ? "ink" : m.role === "member" ? "neutral" : "brand"}>{label(m.role)}</Badge>
+                    )}
+                    {m.groups.map((g) => (
+                      <Badge key={g.id}>{g.name}</Badge>
+                    ))}
+                  </div>
+                  {canManage && (
+                    <div className="flex items-center gap-2 pl-12 text-[13px] text-muted">
+                      <span className="shrink-0">ID</span>
+                      <ExternalIdInput member={m} onSave={(externalId) => update(m, { externalId }, "ID saved")} />
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+
         {filtered.length ? (
-          <div className={tableClasses.wrap}>
+          <div className={`${tableClasses.wrap} hidden sm:block`}>
             <table className={tableClasses.table}>
               <thead>
                 <tr>

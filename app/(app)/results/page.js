@@ -30,7 +30,27 @@ export default async function ResultsPage() {
         </EmptyState>
       ) : (
         <Card pad={false}>
-          <div className={tableClasses.wrap}>
+          {/* Phones: one tappable row per attempt */}
+          <ul className="divide-y divide-line sm:hidden">
+            {attempts.map((a) => (
+              <li key={a.id}>
+                <Link href={`/results/${a.id}`} className="flex items-center gap-3 px-4 py-3.5 active:bg-paper">
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-semibold leading-snug">{a.quizTitle}</span>
+                    <span className="mt-0.5 block text-[13px] text-muted tabular">
+                      {a.correct}/{a.total} correct, {formatDate(a.submittedAt, { time: true })}
+                      {a.attemptNumber > 1 ? `, attempt ${a.attemptNumber}` : ""}
+                    </span>
+                  </span>
+                  <span className="flex flex-col items-end gap-1">
+                    <span className="font-display text-lg font-semibold tabular">{pct(a.score)}</span>
+                    <ResultBadge passed={a.passed} />
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <div className={cn(tableClasses.wrap, "hidden sm:block")}>
             <table className={tableClasses.table}>
               <caption className="sr-only">Your submitted attempts</caption>
               <thead>

@@ -6,7 +6,7 @@ import { listMyAttempts } from "@/lib/services/attempts";
 import { Badge, Button, Card, CardHeader, EmptyState, PageHeader, ResultBadge, StatTile } from "@/components/ui";
 import Icon from "@/components/shell/icons";
 import ActivityChart from "@/components/dashboard/ActivityChart";
-import { formatDate, pct, timeAgo } from "@/lib/format";
+import { formatDate, plural, pct, timeAgo } from "@/lib/format";
 
 export const metadata = { title: "Dashboard" };
 
@@ -45,7 +45,7 @@ async function StaffDashboard({ ctx, firstName }) {
       />
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatTile label={t.members} value={o.learners} detail={`${o.staff} staff, ${o.groups} ${t.groups.toLowerCase()}`} />
+        <StatTile label={t.members} value={o.learners} detail={`${o.staff} staff, ${plural(o.groups, t.group.toLowerCase(), t.groups.toLowerCase())}`} />
         <StatTile label={`Live ${t.assessments.toLowerCase()}`} value={o.published} detail={o.drafts ? `${o.drafts} in draft` : "No drafts"} />
         <StatTile label="Submissions, 30 days" value={o.attempts30d} />
         <StatTile
@@ -89,14 +89,14 @@ async function StaffDashboard({ ctx, firstName }) {
             {o.recent.map((a) => (
               <li key={a.id}>
                 <Link href={`/results/${a.id}`} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-5 py-3 hover:bg-paper sm:px-6">
-                  <span className="min-w-0 flex-1">
+                  <span className="min-w-0 basis-full sm:basis-auto sm:flex-1">
                     <span className="font-semibold">{a.name}</span>
                     <span className="text-muted"> submitted </span>
                     <span className="font-medium">{a.quizTitle}</span>
                   </span>
                   <span className="font-display text-lg font-semibold tabular">{pct(a.score)}</span>
                   <ResultBadge passed={a.passed} />
-                  <span className="w-24 text-right text-sm text-muted">{timeAgo(a.submittedAt)}</span>
+                  <span className="ml-auto text-sm text-muted sm:ml-0 sm:w-24 sm:text-right">{timeAgo(a.submittedAt)}</span>
                 </Link>
               </li>
             ))}

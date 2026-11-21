@@ -64,7 +64,31 @@ async function AuthorView({ ctx, sp }) {
         </EmptyState>
       ) : (
         <Card pad={false}>
-          <div className={t.wrap}>
+          {/* Phones: one tappable row per quiz */}
+          <ul className="divide-y divide-line sm:hidden">
+            {items.map((q) => (
+              <li key={q.id}>
+                <Link href={`/assessments/${q.id}`} className="block px-4 py-3.5 active:bg-paper">
+                  <span className="flex items-start justify-between gap-3">
+                    <span className="min-w-0">
+                      <span className="block font-semibold leading-snug">{q.title}</span>
+                      <span className="mt-0.5 block text-[13px] text-muted">
+                        {audienceLabel(q.visibility, terms, null)}
+                        {q.dueAt ? `, due ${formatDate(q.dueAt, { time: true })}` : ""}
+                      </span>
+                    </span>
+                    <StatusBadge status={q.status} />
+                  </span>
+                  <span className="mt-2 flex gap-4 text-[13px] text-ink-2 tabular">
+                    <span>{plural(q.questionCount, "question")}</span>
+                    <span>{plural(q.participants, "person", "people")}</span>
+                    <span>Avg {q.averageScore === null ? "—" : pct(q.averageScore)}</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <div className={cn(t.wrap, "hidden sm:block")}>
             <table className={t.table}>
               <thead>
                 <tr>

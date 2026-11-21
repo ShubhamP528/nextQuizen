@@ -106,7 +106,9 @@ export function Meter({ value, tone = "brand", className, label }) {
 }
 
 export const tableClasses = {
-  wrap: "overflow-x-auto",
+  // `relative` keeps absolutely positioned children (e.g. screen-reader labels) inside the
+  // scroll box; without it they escape it and widen the whole page on phones
+  wrap: "relative overflow-x-auto",
   table: "w-full min-w-[640px] text-left text-sm",
   th: "border-b border-line px-4 py-2.5 text-[13px] font-semibold text-muted",
   td: "border-b border-line/70 px-4 py-3 align-middle",

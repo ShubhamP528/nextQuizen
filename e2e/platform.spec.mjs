@@ -280,7 +280,7 @@ test("leaderboard and results history", async ({ browser }) => {
   await expect(page.getByText("Aarav Patel").first()).toBeVisible();
   await shot(page, "16-leaderboard");
   await page.goto("/results");
-  await expect(page.getByText("Fractions check").first()).toBeVisible();
+  await expect(page.getByText("Fractions check").filter({ visible: true }).first()).toBeVisible();
   await shot(page, "17-results-history");
 });
 
