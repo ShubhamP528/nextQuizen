@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { Button, Logo } from "@/components/ui";
-import { getContext } from "@/lib/context";
+import { readSessionCookie } from "@/lib/session";
 
 export default async function MarketingLayout({ children }) {
-  const ctx = await getContext().catch(() => null);
+  // Signature check only, no database query: this layout wraps every public page
+  const ctx = await readSessionCookie().catch(() => null);
 
   return (
     <div className="flex min-h-dvh flex-col bg-paper">

@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Avatar, Logo } from "@/components/ui";
@@ -86,8 +86,23 @@ function NavLink({ item, active }) {
       )}
     >
       <Icon name={item.icon} className={cn("size-[18px]", active ? "text-brand" : "text-white/55 group-hover:text-white/80")} />
-      {item.label}
+      <span className="flex-1">{item.label}</span>
+      <PendingDot />
     </Link>
+  );
+}
+
+/** Shows on the clicked link while its page loads, so a slow network never feels like a dead click. */
+function PendingDot() {
+  const { pending } = useLinkStatus();
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        "size-1.5 rounded-full bg-mark transition-opacity duration-150",
+        pending ? "animate-pulse opacity-100" : "opacity-0"
+      )}
+    />
   );
 }
 
