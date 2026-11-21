@@ -130,7 +130,7 @@ The migration is idempotent and leaves the old `results` collection in place.
 
 ## Deployment
 
-- **Vercel:** set the environment variables from `.env.example` and deploy.
+- **Vercel:** set the environment variables from `.env.example` and deploy. [vercel.json](vercel.json) pins server functions to Mumbai (`bom1`) to sit next to the MongoDB Atlas cluster. Every page makes several database queries, so if the database moves, change this region to match.
 - **Docker:** `docker build -t quizen . && docker run -p 3000:3000 --env-file .env.local quizen`. The image runs as a non-root user and has a health check against `/api/health`.
 
 For several instances, move the in-memory rate limiter (`lib/rate-limit.js`) to Redis or Upstash. The function signature stays the same.
