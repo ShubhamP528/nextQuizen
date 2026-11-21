@@ -11,7 +11,8 @@ import { spawn } from "node:child_process";
 import { createWriteStream, mkdirSync } from "node:fs";
 import { MongoMemoryServer } from "mongodb-memory-server";
 
-const PORT = 3200;
+// E2E_PORT lets the Android emulator use the debug URL (10.0.2.2:3000) against a throwaway database
+const PORT = Number(process.env.E2E_PORT) || 3200;
 const BASE = `http://localhost:${PORT}`;
 const OUT = new URL("./.output/", import.meta.url);
 mkdirSync(OUT, { recursive: true });
@@ -75,12 +76,27 @@ let code = 1;
 try {
   await waitForHealth();
   console.log(`[e2e] server ready at ${BASE}`);
+
+  // --serve: keep the throwaway server running (e.g. for the Android emulator) until Ctrl+C
+  if (process.argv.includes("--serve")) {
+    console.log("[e2e] serving; press Ctrl+C to stop");
+    await new Promise((resolve) => process.on("SIGINT", resolve));
+    throw new Error("stopped");
+  }
+  const args = process.argv.slice(2).filter((a) => a !== "--no-build" && a !== "--mobile");
   code = await new Promise((resolve) => {
-    const pw = spawn(process.execPath, ["node_modules/@playwright/test/cli.js", "test", ...process.argv.slice(2).filter((a) => a !== "--no-build")], {
-      env: { ...process.env, E2E_BASE: BASE, E2E_MONGO: MONGO_URI, E2E_LOG: LOG.pathname.replace(/^\/([A-Za-z]:)/, "$1") },
-      stdio: "inherit",
-    });
-    pw.on("exit", resolve);
+    // --mobile: drive the React Native app (Jest + Testing Library) against this server instead of the browser suite
+    const child = process.argv.includes("--mobile")
+      ? spawn(process.execPath, ["node_modules/jest/bin/jest.js", "--runInBand", "integration", ...args], {
+          cwd: new URL("../mobile/", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1"),
+          env: { ...process.env, QUIZEN_API_URL: BASE },
+          stdio: "inherit",
+        })
+      : spawn(process.execPath, ["node_modules/@playwright/test/cli.js", "test", ...args], {
+          env: { ...process.env, E2E_BASE: BASE, E2E_MONGO: MONGO_URI, E2E_LOG: LOG.pathname.replace(/^\/([A-Za-z]:)/, "$1") },
+          stdio: "inherit",
+        });
+    child.on("exit", resolve);
   });
 } catch (e) {
   console.error("[e2e]", e.message);

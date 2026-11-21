@@ -2,7 +2,7 @@ import { body, handler } from "@/lib/api";
 import { loginSchema } from "@/lib/validation";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { authenticate } from "@/lib/services/auth";
-import { setSessionCookie } from "@/lib/session";
+import { startSession } from "@/lib/session";
 
 export const POST = handler(async (req) => {
   const data = await body(req, loginSchema);
@@ -10,6 +10,6 @@ export const POST = handler(async (req) => {
   rateLimit(`login-ip:${clientIp(req)}`, { limit: 30, windowMs: 15 * 60 * 1000 });
   rateLimit(`login-email:${data.email}`, { limit: 10, windowMs: 15 * 60 * 1000 });
   const user = await authenticate(data);
-  await setSessionCookie(user);
-  return { user: { id: String(user._id), name: user.name, email: user.email } };
+  const session = await startSession(user);
+  return { user: { id: String(user._id), name: user.name, email: user.email }, ...session };
 });

@@ -85,6 +85,10 @@ middleware.js          route protection + cross-origin write blocking
 - Security headers: CSP, HSTS, `X-Frame-Options`, `nosniff`, `Referrer-Policy` and `Permissions-Policy`.
 - Invite and reset tokens are stored only as SHA-256 hashes, and both expire.
 
+## Mobile app
+
+A React Native (CLI, TypeScript) app for Android and iOS lives in [mobile/](mobile/README.md). It uses this API with token sign-in (`X-Client: mobile` plus a Bearer token, stored in the device keychain). Its integration tests run the real app UI against this server: `npm run test:mobile`.
+
 ## SEO
 
 - `robots.txt` and `sitemap.xml` are generated from `APP_URL` ([app/robots.js](app/robots.js), [app/sitemap.js](app/sitemap.js)). The sitemap lists the home page, the audience pages, Explore, category pages and every public quiz, and refreshes hourly. Preview and non-production deployments send `Disallow: /` so they never get indexed.
