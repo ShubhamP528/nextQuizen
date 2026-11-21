@@ -1,157 +1,41 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { useToast } from "@/context/ToastContext";
+import { cn } from "@/lib/format";
 
-const Toast = ({ toast }) => {
-  const { removeToast } = useToast();
-  const [isVisible, setIsVisible] = useState(false);
-  const [isLeaving, setIsLeaving] = useState(false);
-
-  useEffect(() => {
-    // Trigger entrance animation
-    setTimeout(() => setIsVisible(true), 10);
-  }, []);
-
-  const handleClose = () => {
-    setIsLeaving(true);
-    setTimeout(() => {
-      removeToast(toast.id);
-    }, 300);
-  };
-
-  const getToastStyles = () => {
-    const baseStyles =
-      "flex items-center p-4 rounded-xl shadow-lg border transform transition-all duration-300 ease-in-out max-w-sm";
-
-    if (isLeaving) {
-      return `${baseStyles} translate-x-full opacity-0`;
-    }
-
-    if (!isVisible) {
-      return `${baseStyles} translate-x-full opacity-0`;
-    }
-
-    const typeStyles = {
-      success: "bg-green-50 border-green-200 text-green-800",
-      error: "bg-red-50 border-red-200 text-red-800",
-      warning: "bg-yellow-50 border-yellow-200 text-yellow-800",
-      info: "bg-blue-50 border-blue-200 text-blue-800",
-    };
-
-    return `${baseStyles} translate-x-0 opacity-100 ${typeStyles[toast.type]}`;
-  };
-
-  const getIcon = () => {
-    const iconStyles = "w-5 h-5 mr-3 flex-shrink-0";
-
-    switch (toast.type) {
-      case "success":
-        return (
-          <svg
-            className={`${iconStyles} text-green-500`}
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M5 13l4 4L19 7"
-            />
-          </svg>
-        );
-      case "error":
-        return (
-          <svg
-            className={`${iconStyles} text-red-500`}
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M6 18L18 6M6 6l12 12"
-            />
-          </svg>
-        );
-      case "warning":
-        return (
-          <svg
-            className={`${iconStyles} text-yellow-500`}
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"
-            />
-          </svg>
-        );
-      case "info":
-      default:
-        return (
-          <svg
-            className={`${iconStyles} text-blue-500`}
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-            />
-          </svg>
-        );
-    }
-  };
-
-  return (
-    <div className={getToastStyles()}>
-      {getIcon()}
-      <div className="flex-1">
-        <p className="text-sm font-medium">{toast.message}</p>
-      </div>
-      <button
-        onClick={handleClose}
-        className="ml-3 flex-shrink-0 text-gray-400 hover:text-gray-600 transition-colors"
-      >
-        <svg
-          className="w-4 h-4"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M6 18L18 6M6 6l12 12"
-          />
-        </svg>
-      </button>
-    </div>
-  );
+const TONE = {
+  success: { bar: "bg-pass", icon: "M5 12.5l4.5 4.5L19 7.5", label: "Success" },
+  error: { bar: "bg-pen", icon: "M12 8v5m0 3.5v.5M12 3l9.5 17h-19L12 3z", label: "Error" },
+  warning: { bar: "bg-warn", icon: "M12 8v5m0 3.5v.5M12 3l9.5 17h-19L12 3z", label: "Warning" },
+  info: { bar: "bg-brand", icon: "M12 11v6m0-9.5V8M12 21a9 9 0 110-18 9 9 0 010 18z", label: "Notice" },
 };
 
-const ToastContainer = () => {
-  const { toasts } = useToast();
+export default function ToastContainer() {
+  const { toasts, removeToast } = useToast();
 
   return (
-    <div className="fixed top-4 right-4 z-50 space-y-2">
-      {toasts.map((toast) => (
-        <Toast key={toast.id} toast={toast} />
-      ))}
+    <div aria-live="polite" className="pointer-events-none fixed inset-x-4 bottom-4 z-[100] flex flex-col items-end gap-2 sm:inset-x-auto sm:right-5 sm:bottom-5">
+      {toasts.map((t) => {
+        const tone = TONE[t.type] || TONE.info;
+        return (
+          <div
+            key={t.id}
+            role={t.type === "error" ? "alert" : "status"}
+            className="pointer-events-auto flex w-full max-w-sm items-start gap-3 overflow-hidden rounded-[var(--radius-panel)] bg-ink py-3 pl-0 pr-3 text-sm text-white shadow-[var(--shadow-lift)] motion-safe:animate-[fill-bubble_180ms_ease-out]"
+          >
+            <span className={cn("w-1 self-stretch", tone.bar)} aria-hidden />
+            <svg viewBox="0 0 24 24" className="mt-0.5 size-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-label={tone.label}>
+              <path d={tone.icon} />
+            </svg>
+            <p className="flex-1 leading-snug">{t.message}</p>
+            <button onClick={() => removeToast(t.id)} className="-mr-1 rounded p-1 text-white/60 hover:text-white" aria-label="Dismiss">
+              <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+                <path d="M6 6l12 12M18 6L6 18" />
+              </svg>
+            </button>
+          </div>
+        );
+      })}
     </div>
   );
-};
-
-export default ToastContainer;
+}

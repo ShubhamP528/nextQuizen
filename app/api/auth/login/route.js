@@ -1,44 +1,15 @@
-import connectDB from "@/lib/db";
-import User from "@/models/User";
-import { NextResponse } from "next/server";
-import bcrypt from "bcryptjs";
-import jwt from "jsonwebtoken";
+import { body, handler } from "@/lib/api";
+import { loginSchema } from "@/lib/validation";
+import { clientIp, rateLimit } from "@/lib/rate-limit";
+import { authenticate } from "@/lib/services/auth";
+import { setSessionCookie } from "@/lib/session";
 
-export async function POST(req) {
-  await connectDB();
-
-  const { email, password } = await req.json();
-
-  if (!email || !password) {
-    return NextResponse.json(
-      { error: "Please fill all fields" },
-      { status: 400 }
-    );
-  }
-
-  const user = await User.findOne({ email });
-
-  if (user && (await bcrypt.compare(password, user.password))) {
-    const token = jwt.sign(
-      {
-        id: user._id,
-        username: user.name,
-        email: user.email,
-      },
-      process.env.JWT_SECRET,
-      { expiresIn: "30d" }
-    );
-
-    return NextResponse.json(
-      {
-        _id: user._id,
-        name: user.name,
-        email: user.email,
-        token,
-      },
-      { status: 200 }
-    );
-  } else {
-    return NextResponse.json({ error: "Invalid credentials" }, { status: 401 });
-  }
-}
+export const POST = handler(async (req) => {
+  const data = await body(req, loginSchema);
+  // Limit per IP and per account to slow down password guessing
+  rateLimit(`login-ip:${clientIp(req)}`, { limit: 30, windowMs: 15 * 60 * 1000 });
+  rateLimit(`login-email:${data.email}`, { limit: 10, windowMs: 15 * 60 * 1000 });
+  const user = await authenticate(data);
+  await setSessionCookie(user);
+  return { user: { id: String(user._id), name: user.name, email: user.email } };
+});

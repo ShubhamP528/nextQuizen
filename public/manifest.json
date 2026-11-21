@@ -1,8 +1,9 @@
 {
-  "name": "QuizApp",
-  "short_name": "QuizApp",
-  "description": "Create, share, and play engaging quizzes on any topic.",
-  "start_url": "/",
+  "name": "Quizen",
+  "short_name": "Quizen",
+  "description": "Online tests for schools, colleges and teams.",
+  "start_url": "/dashboard",
+  "scope": "/",
   "icons": [
     {
       "src": "/android-chrome-192x192.png",
@@ -15,7 +16,7 @@
       "type": "image/png"
     }
   ],
-  "theme_color": "#ffffff",
-  "background_color": "#ffffff",
+  "theme_color": "#16223f",
+  "background_color": "#f4f6fa",
   "display": "standalone"
 }

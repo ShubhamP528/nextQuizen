@@ -1,53 +1,75 @@
-import { Geist, Geist_Mono } from "next/font/google";
+import { Bricolage_Grotesque, Public_Sans } from "next/font/google";
 import "./globals.css";
-import Layout from "@/components/Layout";
-import { AuthProvider } from "@/context/AuthContext";
 import { ToastProvider } from "@/context/ToastContext";
 import ToastContainer from "@/components/Toast";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/seo";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const display = Bricolage_Grotesque({
   subsets: ["latin"],
+  variable: "--font-bricolage",
+  display: "swap",
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const body = Public_Sans({
   subsets: ["latin"],
+  variable: "--font-public-sans",
+  display: "swap",
 });
 
 export const metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "QuizApp - Create and Share Quizzes",
-    template: "%s | QuizApp",
+    default: "Quizen: online test maker for schools, colleges and companies",
+    template: "%s | Quizen",
   },
-  description:
-    "Create, share, and play engaging quizzes on any topic. Powered by AI to make learning fun and interactive.",
-  keywords: ["quiz", "quiz app", "ai quiz", "online quiz", "create quiz"],
-  icons: {
-    icon: "/favicon.ico",
-    apple: "/apple-touch-icon.png",
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  category: "education",
+  keywords: [
+    "online test maker",
+    "online exam software",
+    "online test platform",
+    "quiz maker for teachers",
+    "employee assessment software",
+    "appraisal assessment",
+    "online examination system",
+    "AI quiz generator",
+  ],
+  icons: { icon: "/favicon.ico", apple: "/apple-touch-icon.png" },
+  manifest: "/manifest.json",
+  // Default for every page; private areas override with noindex
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 },
   },
+  openGraph: {
+    type: "website",
+    siteName: SITE_NAME,
+    locale: "en_IN",
+    title: "Quizen: online tests for schools, colleges and companies",
+    description: SITE_DESCRIPTION,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Quizen: online tests for schools, colleges and companies",
+    description: SITE_DESCRIPTION,
+  },
+  formatDetection: { telephone: false, email: false, address: false },
+  verification: { google: "O_BeLwxunVFjA1uye-MKxrm17jdaPrBv-Ew6RqkLVPU" },
+};
+
+export const viewport = {
+  themeColor: "#16223f",
 };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
-      <head>
-        <meta
-          name="google-site-verification"
-          content="O_BeLwxunVFjA1uye-MKxrm17jdaPrBv-Ew6RqkLVPU"
-        />
-        <link rel="manifest" href="/manifest.json" />
-        <meta name="theme-color" content="#6366F1" />
-      </head>
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-      >
+    <html lang="en" className={`${display.variable} ${body.variable}`}>
+      <body className="min-h-dvh">
         <ToastProvider>
-          <AuthProvider>
-            <Layout>{children}</Layout>
-            <ToastContainer />
-          </AuthProvider>
+          {children}
+          <ToastContainer />
         </ToastProvider>
       </body>
     </html>
