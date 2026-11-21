@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { inviteSchema, quizSchema, registerSchema } from "@/lib/validation";
+import { groupUpdateSchema, inviteSchema, loginSchema, quizSchema, registerSchema } from "@/lib/validation";
 
 const q = (over = {}) => ({ question: "2 + 2?", options: ["3", "4"], answer: "4", ...over });
 
@@ -54,5 +54,21 @@ describe("registerSchema", () => {
 describe("inviteSchema", () => {
   it("rejects invalid emails", () => {
     expect(inviteSchema.safeParse({ emails: ["not-an-email"] }).success).toBe(false);
+  });
+});
+
+describe("Zod 4 behaviours this app relies on", () => {
+  it("fills nested settings defaults", () => {
+    const parsed = quizSchema.parse({ title: "t", questions: [q()] });
+    expect(parsed.settings).toMatchObject({ timeLimitMinutes: 0, passingScore: 60, tabSwitchPolicy: "off", showLeaderboard: true });
+  });
+
+  it("doesn't invent fields on partial group updates", () => {
+    expect(groupUpdateSchema.parse({ name: "x" })).toEqual({ name: "x" });
+  });
+
+  it("gives friendly messages for missing fields", () => {
+    const r = loginSchema.safeParse({});
+    expect(r.error.issues.map((i) => i.message)).toEqual(["Enter your email address", "This field is required"]);
   });
 });
