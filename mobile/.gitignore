@@ -76,3 +76,10 @@ yarn-error.log
 
 # emulator smoke screenshots
 /smoke-screens
+
+# Release signing (never commit)
+android/keystore.properties
+*.jks
+
+# release APKs (build output)
+/release

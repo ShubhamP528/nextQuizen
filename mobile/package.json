@@ -1,6 +1,6 @@
 {
   "name": "quizen-mobile",
-  "version": "0.0.1",
+  "version": "1.0.0",
   "private": true,
   "scripts": {
     "android": "react-native run-android",
@@ -8,7 +8,8 @@
     "lint": "node scripts/lint.js",
     "start": "react-native start",
     "test": "jest",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "build:android": "node scripts/build-release.mjs"
   },
   "dependencies": {
     "@react-native/new-app-screen": "0.88.1",
